@@ -9,7 +9,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start:night": "node --env-file-if-exists=.env dist/index.js",
-    "test": "npm run build && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info"
+    "demo:crash": "npm run build && node dist/demo/crash.js",
+    "test": "npm run build && node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"dist/test/*.test.js\""
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.5.0",
