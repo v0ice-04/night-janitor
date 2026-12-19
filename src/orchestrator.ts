@@ -200,6 +200,9 @@ export class NightJanitorOrchestrator {
 
   async run(): Promise<OrchestratorRunResult> {
     this.state = this.resume();
+    // Set startedAt on fresh start only if no checkpoint was loaded (i.e., first run)
+    // The resume() method returns fresh state only when no checkpoint exists
+    // If a checkpoint was loaded, startedAt is already set
     this.saveCheckpoint();
     const signalHandlers = new Map<NodeJS.Signals, () => void>();
     for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -214,46 +217,53 @@ export class NightJanitorOrchestrator {
     }
 
     try {
-      const deadline = this.now().getTime() + this.options.config.runHours * 60 * 60_000;
-      while (!this.stopping && this.now().getTime() < deadline) {
-        const cycleNumber = this.state.cycle + 1;
-        this.state.cycle = cycleNumber;
-        const cycle: ReturnType<typeof mutableCycle> = {
-          number: cycleNumber,
-          startedAt: this.now().toISOString(),
-          status: "running",
-          issuesFound: 0,
-          mergedPrs: 0,
-          recoveredFromCrash: this.recoveryPending,
-        };
-        this.recoveryPending = false;
-        this.state.cycles.push(cycle);
-        this.saveCheckpoint();
+      const shiftStart = new Date(this.state.startedAt).getTime();
+      const deadline = shiftStart + this.options.config.runHours * 60 * 60_000;
+      // Check deadline before starting a new cycle
+      if (this.now().getTime() >= deadline) {
+        this.options.logger.info("Deadline already reached; no cycles will run");
+      } else {
+        while (!this.stopping && this.now().getTime() < deadline) {
+          const cycleNumber = this.state.cycle + 1;
+          this.state.cycle = cycleNumber;
+          const cycle: ReturnType<typeof mutableCycle> = {
+            number: cycleNumber,
+            startedAt: this.now().toISOString(),
+            status: "running",
+            issuesFound: 0,
+            mergedPrs: 0,
+            recoveredFromCrash: this.recoveryPending,
+          };
+          this.recoveryPending = false;
+          this.state.cycles.push(cycle);
+          this.saveCheckpoint();
 
-        try {
-          const openIssues = await this.options.sonarqube.fetchOpenIssues();
-          const ranked = rankIssues(openIssues, this.state.attempts);
-          cycle.issuesFound = ranked.length;
-          if (this.options.config.dryRun) {
-            for (const issue of ranked) {
-              this.state.issues[issue.key] = this.baseIssue(issue, this.state.attempts[issue.key] ?? 0);
+            try {
+              const openIssues = await this.options.sonarqube.fetchOpenIssues();
+              const ranked = rankIssues(openIssues, this.state.attempts);
+              cycle.issuesFound = ranked.length;
+              if (this.options.config.dryRun) {
+                for (const issue of ranked) {
+                  this.state.issues[issue.key] = this.baseIssue(issue, this.state.attempts[issue.key] ?? 0);
+                }
+              } else {
+                const issue = ranked.find((candidate) => this.state!.issues[candidate.key]?.status !== "merged");
+                if (issue) cycle.mergedPrs += await this.processIssue(issue) ? 1 : 0;
+                else cycle.note = "No eligible unresolved issues";
+              }
+              cycle.status = this.stopping ? "interrupted" : this.options.config.dryRun ? "dry_run" : "completed";
+            } catch (error) {
+              cycle.status = "failed";
+              cycle.note = errorMessage(error);
+              this.options.logger.error("Cycle failed", { cycle: cycleNumber, reason: cycle.note });
             }
-          } else {
-            const issue = ranked.find((candidate) => this.state!.issues[candidate.key]?.status !== "merged");
-            if (issue) cycle.mergedPrs += await this.processIssue(issue) ? 1 : 0;
-            else cycle.note = "No eligible unresolved issues";
+            cycle.endedAt = this.now().toISOString();
+            this.saveCheckpoint();
+            if (this.stopping || this.now().getTime() >= deadline) break;
+            if (this.options.config.dryRun) break;
+            await this.sleep(this.options.config.cycleMinutes * 60_000);
           }
-          cycle.status = this.stopping ? "interrupted" : this.options.config.dryRun ? "dry_run" : "completed";
-        } catch (error) {
-          cycle.status = "failed";
-          cycle.note = errorMessage(error);
-          this.options.logger.error("Cycle failed", { cycle: cycleNumber, reason: cycle.note });
         }
-        cycle.endedAt = this.now().toISOString();
-        this.saveCheckpoint();
-        if (this.stopping || this.now().getTime() >= deadline) break;
-        await this.sleep(this.options.config.cycleMinutes * 60_000);
-      }
     } finally {
       for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler);
       const running = this.state.cycles.find((cycle) => cycle.status === "running");
