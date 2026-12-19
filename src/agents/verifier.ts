@@ -69,8 +69,9 @@ export class VerifierAgent {
           const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
           const mergedToday = await this.options.github.countMergedSince(startOfDay);
           if (mergedToday >= input.maxMergesPerDay) {
-            const reason = `Daily merge limit reached (${mergedToday}/${input.maxMergesPerDay}); pull request left open`;
+            const reason = `Daily merge limit reached (${mergedToday}/${input.maxMergesPerDay}); pull request closed`;
             this.options.logger.info(reason, { pullRequest: pullRequest.number });
+            if (!input.dryRun) await this.options.github.closeWithComment(pullRequest.number, `Night Janitor could not verify this change. ${reason}`);
             return { status: "merge_limit_reached", qualityGate: gate, reason };
           }
 
