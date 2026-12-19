@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test, describe } from "vitest";
 import { loadConfig, requiredEnvironmentVariables } from "../config.js";
 
 const validEnvironment: Readonly<Record<string, string>> = {

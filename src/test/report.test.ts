@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import test from "node:test";
+import { test, afterEach } from "vitest";
 import { buildHandoverSummary, writeMorningReportHtml, type MorningReport } from "../report.js";
 
 const report: MorningReport = {
@@ -22,10 +22,18 @@ const report: MorningReport = {
   ],
 };
 
-test("writeMorningReportHtml creates a dated self-contained interactive dashboard", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "night-janitor-report-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  const path = await writeMorningReportHtml(report, { directory });
+let testDirectory: string;
+
+afterEach(async () => {
+  if (testDirectory) {
+    await rm(testDirectory, { recursive: true, force: true });
+    testDirectory = "";
+  }
+});
+
+test("writeMorningReportHtml creates a dated self-contained interactive dashboard", async () => {
+  testDirectory = await mkdtemp(join(tmpdir(), "night-janitor-report-"));
+  const path = await writeMorningReportHtml(report, { directory: testDirectory });
   assert.equal(basename(path), "report-2026-01-02.html");
   const html = await readFile(path, "utf8");
 
@@ -63,9 +71,8 @@ test("writeMorningReportHtml creates a dated self-contained interactive dashboar
   assert.ok(!html.includes("<link rel=\"stylesheet\""));
 });
 
-test("dashboard escapes issue content and rejects unsafe PR links", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "night-janitor-safe-report-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
+test("dashboard escapes issue content and rejects unsafe PR links", async () => {
+  testDirectory = await mkdtemp(join(tmpdir(), "night-janitor-safe-report-"));
   const path = await writeMorningReportHtml({
     ...report,
     recoveries: [],
@@ -79,7 +86,7 @@ test("dashboard escapes issue content and rejects unsafe PR links", async (t) =>
       failureReason: "<b>failed</b>",
       prUrl: "javascript:alert(1)",
     }],
-  }, { directory });
+  }, { directory: testDirectory });
   const html = await readFile(path, "utf8");
   assert.ok(!html.includes("<script>alert(1)</script>"));
   assert.ok(!html.includes("<img src=x"));

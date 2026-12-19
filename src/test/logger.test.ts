@@ -2,14 +2,22 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import { test, afterEach } from "vitest";
 import { createLogger, REDACTED, redact } from "../logger.js";
 
-test("logger writes matching redacted JSONL and text events", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "night-janitor-logs-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
+let testDirectory: string;
+
+afterEach(async () => {
+  if (testDirectory) {
+    await rm(testDirectory, { recursive: true, force: true });
+    testDirectory = "";
+  }
+});
+
+test("logger writes matching redacted JSONL and text events", async () => {
+  testDirectory = await mkdtemp(join(tmpdir(), "night-janitor-logs-"));
   const logger = createLogger({
-    directory,
+    directory: testDirectory,
     runId: "unit-test",
     now: () => new Date("2026-01-02T03:04:05.000Z"),
     secretValues: ["super-secret-value"],

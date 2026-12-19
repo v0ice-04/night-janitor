@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test, describe } from "vitest";
 import { GitHubClient, type GitHubApi, type PullRequest } from "../github.js";
 
 function pullRequest(overrides: Partial<PullRequest> = {}): PullRequest {

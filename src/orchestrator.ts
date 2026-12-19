@@ -5,6 +5,7 @@ import type { VerifierAgent } from "./agents/verifier.js";
 import type { GitHubClient } from "./github.js";
 import type { Logger } from "./logger.js";
 import { issueRanking, rankIssues } from "./ranking.js";
+import { join } from "node:path";
 import {
   sendDiscordReport,
   writeMorningReportHtml,
@@ -22,6 +23,9 @@ export interface NightJanitorState {
   issues: Record<string, ReportIssue>;
   cycles: CycleReport[];
   recoveries: CrashRecoveryReport[];
+  heartbeats: string[];
+  crashes: number;
+  restarts: number;
 }
 
 export interface OrchestratorOptions {
@@ -67,6 +71,9 @@ export class NightJanitorOrchestrator {
   private state?: NightJanitorState;
   private stopping = false;
   private recoveryPending = false;
+  private heartbeatInterval?: NodeJS.Timeout;
+  private lastHeartbeatAt = 0;
+  private runSummaryWritten = false;
 
   constructor(private readonly options: OrchestratorOptions) {
     this.checkpoint = options.checkpoint ?? new CheckpointStore<NightJanitorState>();
@@ -95,7 +102,7 @@ export class NightJanitorOrchestrator {
       this.options.logger.warn("Corrupt checkpoint quarantined; starting fresh", { reason: this.checkpoint.lastCorruption.message });
     }
     if (!checkpoint) {
-      return { startedAt: this.now().toISOString(), cycle: 0, attempts: {}, issues: {}, cycles: [], recoveries: [] };
+      return { startedAt: this.now().toISOString(), cycle: 0, attempts: {}, issues: {}, cycles: [], recoveries: [], heartbeats: [], crashes: 0, restarts: 0 };
     }
 
     const recoveredAt = this.now().toISOString();
@@ -198,12 +205,74 @@ export class NightJanitorOrchestrator {
     };
   }
 
+  private startHeartbeat(): void {
+    if (this.heartbeatInterval) return;
+    this.heartbeatInterval = setInterval(() => {
+      const now = this.now().toISOString();
+      this.state!.heartbeats.push(now);
+      this.lastHeartbeatAt = this.now().getTime();
+      this.saveCheckpoint();
+    }, 60_000);
+    this.heartbeatInterval.unref?.();
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = undefined;
+    }
+  }
+
+  private async writeRunSummary(finishedAt: string): Promise<void> {
+    if (this.runSummaryWritten) return;
+    this.runSummaryWritten = true;
+    
+    const state = this.state!;
+    const startedAt = new Date(state.startedAt);
+    const finishedAtDate = new Date(finishedAt);
+    const totalDurationMs = finishedAtDate.getTime() - startedAt.getTime();
+    
+    const issuesFixed = Object.values(state.issues).filter(i => i.status === "merged").length;
+    const issuesSkipped = Object.values(state.issues).filter(i => i.status === "needs_attention").length;
+    const issuesFailed = 0; // No 'failed' status in ReportIssueStatus; failures become 'needs_attention'
+    
+    const summary = {
+      startedAt: state.startedAt,
+      finishedAt,
+      totalDurationMs,
+      cycles: state.cycle,
+      issuesFixed,
+      issuesSkipped,
+      issuesFailed,
+      crashes: state.crashes,
+      restarts: state.restarts,
+      heartbeats: state.heartbeats.length,
+    };
+    
+    const { writeFile, mkdir } = await import("node:fs/promises");
+    const { dirname } = await import("node:path");
+    const summaryPath = join(this.options.reportDirectory ?? "runs", `run-summary-${startedAt.toISOString().replace(/[:.]/g, "-")}.json`);
+    await mkdir(dirname(summaryPath), { recursive: true });
+    await writeFile(summaryPath, JSON.stringify(summary, null, 2), "utf8");
+    
+    this.options.logger.info("Run summary written", { summaryPath, ...summary });
+  }
+
   async run(): Promise<OrchestratorRunResult> {
     this.state = this.resume();
     // Set startedAt on fresh start only if no checkpoint was loaded (i.e., first run)
     // The resume() method returns fresh state only when no checkpoint exists
     // If a checkpoint was loaded, startedAt is already set
+    
+    // Track restarts if this is a recovery
+    if (this.recoveryPending) {
+      this.state.restarts += 1;
+      this.state.crashes += 1;
+    }
+    
     this.saveCheckpoint();
+    this.startHeartbeat();
+    
     const signalHandlers = new Map<NodeJS.Signals, () => void>();
     for (const signal of ["SIGINT", "SIGTERM"] as const) {
       const handler = () => {
@@ -265,6 +334,7 @@ export class NightJanitorOrchestrator {
           }
         }
     } finally {
+      this.stopHeartbeat();
       for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler);
       const running = this.state.cycles.find((cycle) => cycle.status === "running");
       if (running) {
@@ -276,6 +346,7 @@ export class NightJanitorOrchestrator {
     }
 
     const finishedAt = this.now().toISOString();
+    await this.writeRunSummary(finishedAt);
     const report = this.report(finishedAt);
     const reportPath = await writeMorningReportHtml(report, { directory: this.options.reportDirectory });
     if (this.options.config.discordWebhookUrl) {

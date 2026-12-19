@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test, describe } from "vitest";
 import { issueRanking, parseEffortMinutes, rankIssues, shouldSkipIssue } from "../ranking.js";
 import type { SonarIssue } from "../sonarqube.js";
 

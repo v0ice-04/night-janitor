@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-01-02T00:00:00.000Z",
+  "finishedAt": "2026-01-02T00:00:00.000Z",
+  "totalDurationMs": 0,
+  "cycles": 1,
+  "issuesFixed": 0,
+  "issuesSkipped": 0,
+  "issuesFailed": 0,
+  "crashes": 0,
+  "restarts": 0,
+  "heartbeats": 0
+}

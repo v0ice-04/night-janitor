@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test, describe } from "vitest";
 import { getHttpStatus, isRetryableHttpError, withRetry } from "../retry.js";
 
 function httpError(status: number): Error & { status: number } {

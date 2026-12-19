@@ -1,117 +1,134 @@
-import { test, describe, vi, beforeEach, afterEach } from "vitest";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { CheckpointStore } from "../checkpoint.js";
-import type { NightJanitorState } from "../orchestrator.js";
+import { NightJanitorOrchestrator, type NightJanitorState } from "../orchestrator.js";
 import type { SonarIssue } from "../sonarqube.js";
 
-// Mock dependencies
-const mockLogger = {
-  info: vi.fn(),
-  warn: vi.fn(),
-  error: vi.fn(),
-  debug: vi.fn(),
-};
+function createMocks() {
+  return {
+    logger: {
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+      debug: vi.fn(),
+    },
+    sonarqube: {
+      fetchOpenIssues: vi.fn<() => Promise<SonarIssue[]>>(),
+    },
+    github: {
+      countMergedSince: vi.fn<() => Promise<number>>(),
+    },
+    planner: {
+      fixIssue: vi.fn(),
+    },
+    verifier: {
+      verify: vi.fn(),
+    },
+  };
+}
 
-const mockSonarqube = {
-  fetchOpenIssues: vi.fn(),
-};
-
-const mockGithub = {
-  countMergedSince: vi.fn(),
-};
-
-const mockPlanner = {
-  fixIssue: vi.fn(),
-};
-
-const mockVerifier = {
-  verify: vi.fn(),
-};
-
-const mockNow = () => new Date("2026-01-02T00:00:00.000Z");
+function createConfig(dryRun: boolean) {
+  return {
+    githubToken: "test-token",
+    githubOwner: "test-owner",
+    githubRepo: "test-repo",
+    sonarqubeUrl: "https://sonarcloud.io",
+    sonarqubeToken: "sonar-token",
+    sonarqubeProjectKey: "test-project",
+    cycleMinutes: 15,
+    runHours: 8,
+    dryRun,
+    maxMergesPerDay: 5,
+    qualityGatePollSeconds: 30,
+    qualityGateTimeoutMinutes: 15,
+    tirionCommand: "tirion",
+  };
+}
 
 describe("NightJanitorOrchestrator", () => {
-  let testDirectory: string;
-  let orchestrator: any;
+  let tempDir: string;
+  let currentTimeMs: number;
   let sleepCalls: number[];
 
-  beforeEach(async () => {
-    vi.resetModules();
-    const { NightJanitorOrchestrator } = await import("../orchestrator.js");
-    
+  beforeEach(() => {
+    tempDir = mkdtempSync(join(tmpdir(), "nj-orch-"));
+    currentTimeMs = new Date("2026-01-02T00:00:00.000Z").getTime();
     sleepCalls = [];
-    const sleep = async (ms: number) => {
-      sleepCalls.push(ms);
-    };
-
-    const checkpointPath = join(tmpdir(), `night-janitor-test-${Date.now()}.json`);
-    const checkpoint = new CheckpointStore<NightJanitorState>(checkpointPath);
-    
-    orchestrator = new NightJanitorOrchestrator({
-      config: {
-        githubToken: "test-token",
-        githubOwner: "test-owner",
-        githubRepo: "test-repo",
-        sonarqubeUrl: "https://sonarcloud.io",
-        sonarqubeToken: "sonar-token",
-        sonarqubeProjectKey: "test-project",
-        cycleMinutes: 15,
-        runHours: 8,
-        dryRun: true,
-        maxMergesPerDay: 5,
-        qualityGatePollSeconds: 30,
-        qualityGateTimeoutMinutes: 15,
-        tirionCommand: "tirion",
-      },
-      sonarqube: mockSonarqube,
-      github: mockGithub,
-      planner: mockPlanner,
-      verifier: mockVerifier,
-      logger: mockLogger,
-      checkpoint,
-      now: mockNow,
-      sleep,
-    });
   });
 
-  afterEach(async () => {
+  afterEach(() => {
     vi.clearAllMocks();
+    rmSync(tempDir, { recursive: true, force: true });
   });
+
+  function buildOrchestrator(mocks: ReturnType<typeof createMocks>, dryRun = true) {
+    const checkpoint = new CheckpointStore<NightJanitorState>(join(tempDir, "checkpoint.json"));
+    return new NightJanitorOrchestrator({
+      config: createConfig(dryRun),
+      sonarqube: mocks.sonarqube as never,
+      github: mocks.github as never,
+      planner: mocks.planner as never,
+      verifier: mocks.verifier as never,
+      logger: mocks.logger as never,
+      checkpoint,
+      reportDirectory: join(tempDir, "runs"),
+      now: () => new Date(currentTimeMs),
+      sleep: async (ms: number) => {
+        sleepCalls.push(ms);
+        currentTimeMs += ms;
+      },
+    });
+  }
 
   test("resumes from checkpoint and increments cycle", async () => {
-    mockSonarqube.fetchOpenIssues.mockResolvedValue([]);
-    
+    const mocks = createMocks();
+    mocks.sonarqube.fetchOpenIssues.mockResolvedValue([]);
+    const orchestrator = buildOrchestrator(mocks, true);
+
     const result = await orchestrator.run();
-    
+
     assert.equal(result.state.cycle, 1);
     assert.equal(result.state.cycles.length, 1);
-    assert.equal(result.state.cycles[0].status, "dry_run");
+    assert.equal(result.state.cycles[0]?.status, "dry_run");
   });
 
   test("dry run creates issues with observed status", async () => {
-    const issues: SonarIssue[] = [
-      { key: "SONAR-1", rule: "typescript:S100", component: "src/a.ts", severity: "MAJOR", status: "OPEN", message: "Issue 1" },
-      { key: "SONAR-2", rule: "typescript:S200", component: "src/b.ts", severity: "MINOR", status: "OPEN", message: "Issue 2" },
-    ];
-    mockSonarqube.fetchOpenIssues.mockResolvedValue(issues);
-    
+    const mocks = createMocks();
+    mocks.sonarqube.fetchOpenIssues.mockResolvedValue([
+      {
+        key: "SONAR-1",
+        rule: "typescript:S100",
+        component: "src/a.ts",
+        severity: "MAJOR",
+        status: "OPEN",
+        message: "Issue 1",
+      },
+      {
+        key: "SONAR-2",
+        rule: "typescript:S200",
+        component: "src/b.ts",
+        severity: "MINOR",
+        status: "OPEN",
+        message: "Issue 2",
+      },
+    ]);
+    const orchestrator = buildOrchestrator(mocks, true);
+
     const result = await orchestrator.run();
-    
-    assert.equal(result.state.cycles[0].issuesFound, 2);
+
+    assert.equal(result.state.cycles[0]?.issuesFound, 2);
     assert.equal(Object.keys(result.state.issues).length, 2);
-    assert.equal(result.state.issues["SONAR-1"].status, "observed");
-    assert.equal(result.state.issues["SONAR-2"].status, "observed");
+    assert.equal(result.state.issues["SONAR-1"]?.status, "observed");
+    assert.equal(result.state.issues["SONAR-2"]?.status, "observed");
   });
 
   test("stops when deadline reached", async () => {
-    mockSonarqube.fetchOpenIssues.mockResolvedValue([]);
-    const mockNowLate = () => new Date("2026-01-02T09:00:00.000Z"); // Past 8-hour deadline from midnight start
-    
-    const { NightJanitorOrchestrator } = await import("../orchestrator.js");
-    const checkpoint = new CheckpointStore<NightJanitorState>(join(tmpdir(), `test-${Date.now()}.json`));
-    // Create a checkpoint with startedAt at midnight (8 hours ago)
+    const mocks = createMocks();
+    mocks.sonarqube.fetchOpenIssues.mockResolvedValue([]);
+    const checkpoint = new CheckpointStore<NightJanitorState>(join(tempDir, "checkpoint.json"));
     checkpoint.save({
       startedAt: "2026-01-02T00:00:00.000Z",
       cycle: 0,
@@ -119,35 +136,65 @@ describe("NightJanitorOrchestrator", () => {
       issues: {},
       cycles: [],
       recoveries: [],
+      heartbeats: [],
+      crashes: 0,
+      restarts: 0,
     });
-    
-    const lateOrchestrator = new NightJanitorOrchestrator({
-      config: {
-        githubToken: "test-token",
-        githubOwner: "test-owner",
-        githubRepo: "test-repo",
-        sonarqubeUrl: "https://sonarcloud.io",
-        sonarqubeToken: "sonar-token",
-        sonarqubeProjectKey: "test-project",
-        cycleMinutes: 15,
-        runHours: 8,
-        dryRun: true,
-        maxMergesPerDay: 5,
-        qualityGatePollSeconds: 30,
-        qualityGateTimeoutMinutes: 15,
-        tirionCommand: "tirion",
-      },
-      sonarqube: mockSonarqube,
-      github: mockGithub,
-      planner: mockPlanner,
-      verifier: mockVerifier,
-      logger: mockLogger,
+    currentTimeMs = new Date("2026-01-02T09:00:00.000Z").getTime();
+
+    const orchestrator = new NightJanitorOrchestrator({
+      config: createConfig(true),
+      sonarqube: mocks.sonarqube as never,
+      github: mocks.github as never,
+      planner: mocks.planner as never,
+      verifier: mocks.verifier as never,
+      logger: mocks.logger as never,
       checkpoint,
-      now: mockNowLate,
+      reportDirectory: join(tempDir, "runs"),
+      now: () => new Date(currentTimeMs),
       sleep: async () => {},
     });
-    
-    const result = await lateOrchestrator.run();
-    assert.equal(result.state.cycle, 0); // Should not start a cycle past deadline
+
+    const result = await orchestrator.run();
+    assert.equal(result.state.cycle, 0);
+  });
+
+  test("processes single issue in non-dry-run mode", async () => {
+    const mocks = createMocks();
+    mocks.sonarqube.fetchOpenIssues.mockResolvedValue([
+      {
+        key: "SONAR-1",
+        rule: "typescript:S100",
+        component: "src/a.ts",
+        severity: "MAJOR",
+        status: "OPEN",
+        message: "Issue 1",
+      },
+    ]);
+    mocks.github.countMergedSince.mockResolvedValue(0);
+    mocks.planner.fixIssue.mockResolvedValue({
+      status: "opened",
+      issueKey: "SONAR-1",
+      pullRequest: {
+        number: 42,
+        title: "Fix",
+        state: "open",
+        html_url: "https://github.com/test/repo/pull/42",
+        head: { ref: "branch", sha: "abc" },
+        base: { ref: "main" },
+      },
+    });
+    mocks.verifier.verify.mockResolvedValue({
+      status: "merged",
+      pullRequestNumber: 42,
+    });
+
+    const orchestrator = buildOrchestrator(mocks, false);
+    const result = await orchestrator.run();
+
+    expect(mocks.planner.fixIssue).toHaveBeenCalled();
+    expect(mocks.verifier.verify).toHaveBeenCalled();
+    assert.equal(result.state.issues["SONAR-1"]?.status, "merged");
+    assert.ok(sleepCalls.length > 0);
   });
 });
