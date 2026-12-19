@@ -96,9 +96,12 @@ export class SonarQubeClient {
         p: String(page),
       });
       const pageIssues = result.issues ?? [];
+      if (pageIssues.length === 0) break;
       issues.push(...pageIssues);
       const total = result.paging?.total ?? result.total ?? issues.length;
-      if (pageIssues.length === 0 || issues.length >= total || pageIssues.length < pageSize) break;
+      if (issues.length >= total) break;
+      // Continue to next page if we haven't reached total, even if page has fewer than pageSize
+      // (this handles the last partial page correctly)
     }
     return issues;
   }
