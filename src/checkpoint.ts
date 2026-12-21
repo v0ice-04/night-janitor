@@ -1,5 +1,5 @@
-import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, mkdirSync, renameSync } from "node:fs";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { readJsonFileSoft, writeJsonFileGuarded } from "@future-agi/omega-core";
 
 export const defaultCheckpointPath = resolve("state/checkpoint.json");
@@ -37,6 +37,21 @@ export class CheckpointStore<T> {
     mkdirSync(dirname(this.filePath), { recursive: true });
     writeJsonFileGuarded(this.filePath, checkpoint, 2);
     return checkpoint;
+  }
+
+  /**
+   * Move the checkpoint into an archive/ folder next to it so the next start is fresh.
+   * Returns the new path, or undefined when there was no checkpoint file.
+   */
+  archive(label: string): string | undefined {
+    if (!existsSync(this.filePath)) return undefined;
+    const archiveDirectory = join(dirname(this.filePath), "archive");
+    mkdirSync(archiveDirectory, { recursive: true });
+    const safeLabel = label.replace(/[^A-Za-z0-9._-]/g, "-");
+    const stem = basename(this.filePath, extname(this.filePath));
+    const target = join(archiveDirectory, `${stem}-${safeLabel}${extname(this.filePath) || ".json"}`);
+    renameSync(this.filePath, target);
+    return target;
   }
 
   /** Return undefined for a missing or quarantined corrupt file; inspect lastCorruption for the latter. */

@@ -27,7 +27,9 @@ jobs:
         run: npm run build
       - name: Test and produce LCOV coverage
         run: npm test
-      - name: SonarCloud scan
+      - name: Pull-the-plug demo (real orchestrator, killed with SIGKILL, no tokens)
+        run: npm run demo:crash
+      - name: SonarQube Cloud scan
         uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

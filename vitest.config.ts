@@ -15,6 +15,7 @@ export default defineConfig({
         "src/test/**",
         "src/demo/**",
         "src/index.ts",
+        "src/start-supervised.ts",
       ],
       all: true,
     },

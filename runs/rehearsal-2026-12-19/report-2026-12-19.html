@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Night Shift Handover · 2026-12-19</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#121a2d; --line:#273451; --text:#e5edf9; --muted:#98a7bf; --accent:#a5b4fc; --green:#6ee7b7; --rose:#fda4af; }
+    * { box-sizing:border-box; } body { margin:0; background:radial-gradient(circle at top right,#1e2747 0,var(--bg) 38%); color:var(--text); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(1120px,calc(100% - 32px)); margin:0 auto; padding:48px 0 64px; } header { border-bottom:1px solid var(--line); padding-bottom:28px; }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; } h1 { font-size:clamp(32px,6vw,58px); line-height:1.05; margin:10px 0 16px; }
+    h2 { margin:0 0 16px; font-size:21px; } code { overflow-wrap:anywhere; color:#c4b5fd; } a { color:#93c5fd; } a:hover { color:#dbeafe; }
+    .badge,.pill { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800; letter-spacing:.08em; }
+    .badge { color:var(--green); border-color:#3b7666; background:#12372f; } .handover { max-width:800px; color:#c6d2e5; font-size:17px; }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px; } .metric,.panel { background:color-mix(in srgb,var(--panel) 94%,transparent); border:1px solid var(--line); border-radius:16px; }
+    .metric { padding:18px; } .metric strong { display:block; font-size:30px; } .metric span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+    .dashboard-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; } .panel { padding:22px; margin-top:16px; } .dashboard-grid .panel { margin-top:0; }
+    .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; } .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+    .tab { border:1px solid var(--line); border-radius:9px; background:transparent; color:var(--muted); padding:8px 12px; cursor:pointer; } .tab[aria-selected="true"] { background:#29365a; color:white; border-color:#64748b; }
+    #issue-search { min-width:min(100%,280px); background:#0b1222; color:var(--text); border:1px solid var(--line); border-radius:9px; padding:9px 12px; } #visible-count { color:var(--muted); font-size:13px; }
+    #issue-list { display:grid; gap:10px; margin-top:18px; } .issue-card { border:1px solid var(--line); border-radius:12px; background:#0d1527; overflow:hidden; } .issue-card[hidden] { display:none; }
+    .issue-card summary { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:12px; padding:15px 17px; cursor:pointer; list-style:none; } .issue-card summary::-webkit-details-marker { display:none; }
+    .issue-card[open] .chevron { transform:rotate(180deg); } .issue-key { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; } .chevron { color:var(--muted); transition:transform .18s; }
+    .pill.merged { color:var(--green); } .pill.needs_attention,.pill.skipped { color:var(--rose); } .pill.fixed,.pill.observed { color:#93c5fd; }
+    .issue-body { padding:0 17px 17px; } dl { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0; } dl div { min-width:0; } dt { color:var(--muted); font-size:12px; } dd { margin:3px 0 0; }
+    .reason { border-left:3px solid var(--rose); background:#281827; padding:10px 12px; overflow-wrap:anywhere; } .empty { color:var(--muted); padding:20px 0; }
+    .checklist { display:grid; gap:10px; } .check-item { display:flex; align-items:flex-start; gap:10px; border:1px solid var(--line); border-radius:10px; padding:11px; cursor:pointer; } .check-item:has(input:checked) { opacity:.62; text-decoration:line-through; } input { accent-color:var(--accent); margin-top:4px; }
+    svg { width:100%; height:auto; } .bar-label,.bar-value { fill:var(--text); font:12px system-ui; } .bar-track { fill:#202b45; } .bar-value { font-weight:800; }
+    .timeline { list-style:none; margin:0; padding:0; } .timeline-event { display:grid; grid-template-columns:190px 1fr; gap:18px; position:relative; padding:0 0 22px; } .timeline-event time { color:var(--muted); font:12px ui-monospace,monospace; }
+    .timeline-event div { border-left:3px solid #64748b; padding-left:15px; } .timeline-event.recovery div { border-color:var(--rose); } .timeline-event p { color:var(--muted); margin:4px 0 0; } footer { color:var(--muted); margin-top:28px; font-size:12px; }
+    @media (max-width:760px) { .metrics { grid-template-columns:1fr 1fr; } .dashboard-grid { grid-template-columns:1fr; } dl { grid-template-columns:1fr; } .timeline-event { grid-template-columns:1fr; gap:5px; } .issue-card summary { grid-template-columns:1fr auto; } .chevron { display:none; } }
+  </style>
+</head>
+<body data-report-date="2026-12-19">
+<main>
+  <header>
+    <div class="eyebrow">Night Janitor · 2026-12-19</div>
+    <h1>Night Shift Handover</h1>
+    <span class="badge" id="run-status">NEEDS REVIEW</span>
+    <p class="handover">0 PRs merged across 10 cycles; 71 crash recoveries proved the checkpoint mop still works. 3 issues need a human with coffee.</p>
+    <div class="metrics" aria-label="Run statistics">
+      <div class="metric"><strong>10</strong><span>Cycles</span></div>
+      <div class="metric"><strong>0</strong><span>Merged PRs</span></div>
+      <div class="metric"><strong>0</strong><span>Est. minutes saved</span></div>
+      <div class="metric"><strong>71</strong><span>Crash recoveries</span></div>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="issues-heading">
+    <h2 id="issues-heading">Issue Handover</h2>
+    <div class="controls">
+      <div class="tabs" role="tablist" aria-label="Filter issue outcomes">
+        <button class="tab" role="tab" aria-selected="true" data-filter="all" aria-controls="issue-list">All</button>
+        <button class="tab" role="tab" aria-selected="false" data-filter="merged" aria-controls="issue-list">Fixed &amp; Merged</button>
+        <button class="tab" role="tab" aria-selected="false" data-filter="attention" aria-controls="issue-list">Needs Attention</button>
+      </div>
+      <label><span class="eyebrow">Live search </span><input id="issue-search" type="search" placeholder="Issue key, rule, component…" autocomplete="off"></label>
+      <span id="visible-count" aria-live="polite"></span>
+    </div>
+    <div id="issue-list"><details class="issue-card" data-outcome="attention" data-search="aaknycl6dflenzfjaklp typescript:s7773 v0ice-04_devmoji:src/scripts/updater.ts">
+  <summary><span class="issue-key">AaKNYCl6dFLeNZfjAKLp</span><span class="pill needs_attention">Needs Attention</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>typescript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:src/scripts/updater.ts</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>3</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    <p class="reason"><strong>Failure reason:</strong> warning: Custom provider profile &quot;nvidia-nemotron&quot; bypasses the URL allow-list; verify base_url=https://integrate.api.nvidia.com is trusted before credentials are sent to it. (provider_profiles.nvidia-nemotron)
+tirion: session sess_69297fdddcf55d08
+tool: read_slice, src/scripts/updater.ts
+tool: read_slice, src/scripts/updater.ts
+tool: grep, parseInt
+tool: grep, parseInt
+tool: read_slice, src/scripts/updater.ts
+tool: grep, parseInt\(
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: read_slice, src/scripts/updater.ts
+tool: glob, **/*updater*test*
+tool: glob, **/__tests__/*
+tool: grep, updater
+tool: read_slice, package.json
+tool: shell, npx jest 2&gt;&amp;1
+warning: Access: The sandbox may have blocked `npx jest 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, npx jest 2&gt;&amp;1, failed: exit 1
+tool: shell, npx jest 2&gt;&amp;1
+warning: Access: The sandbox may have blocked `npx jest 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, npx jest 2&gt;&amp;1, failed: exit 1
+tool: shell, npx tsc -p tsconfig.build.json --noEmit 2&gt;&amp;1
+tool: shell, npx tsc -p tsconfig.build.json --noEmit 2&gt;&amp;1, failed: exit 2
+tool: shell, yarn install 2&gt;&amp;1
+tool: shell, yarn install 2&gt;&amp;1, failed: exit 127
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: shell, npm install 2&gt;&amp;1
+tool: task_output, 14
+tool: shell, npm install --legacy-peer-deps 2&gt;&amp;1
+tool: task_output, 15
+tool: shell, pkill -f &quot;npm install&quot; 2&gt;/dev/null; true
+tool: shell, pkill -f &quot;npm install&quot; 2&gt;/dev/null; true, failed: invalid tool arguments: `pkill -f &quot;npm install&quot;` would also signal the shell running this command (`bash`), whose command line holds the pattern itself, which would stop this command partway with exit 143, so nothing ran. Keep the pattern from matching its own text by bracketing one character: `pkill -f &#39;[s]erver.py&#39;` matches `server.py` but not itself.
+tool: read_slice, src/scripts/updater.ts
+tool: grep, \bparseInt\(
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: grep, \bparseInt\s*\(
+tool: grep, parseInt
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: read_slice, src/scripts/updater.ts
+tool: shell, git status
+tool: shell, git log --oneline -5
+tool: shell, git show 51f0c8d --stat
+tool: shell, git show 51f0c8d
+permission: allowed once: the selected permission was applied
+tool: shell, git push origin night-janitor/aaknycl6dflenzfjaklp 2&gt;&amp;1
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: task_output, 25
+tirion: provider retry 1, rate limited, retrying in 0s
+warning: Access: The sandbox may have blocked `git push origin night-janitor/aaknycl6dflenzfjaklp 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: task_output, 25
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: read_slice, src/scripts/updater.ts
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: shell, npx eslint src/scripts/updater.ts 2&gt;&amp;1
+tool: shell, git diff HEAD~1 src/scripts/updater.ts
+tirion: provider retry 1, rate limited, retrying in 0s
+tirion: provider retry 1, rate limited, retrying in 0s
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: incomplete after 11m 02s, 35 tool calls, 6 incomplete, 2 files, nvidia/nemotron-3-ultra-550b-a55b, 759,887 input and 5,534 output tokens, session sess_69297fdddcf55d08
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `npx tsc -p tsconfig.build.json --noEmit` still fails, continue it in the session with `tirion --resume sess_69297fdddcf55d08`
+</p>
+    
+  </div>
+</details><details class="issue-card" data-outcome="attention" data-search="aaknyckrdflenzfjakll typescript:s2201 v0ice-04_devmoji:src/conventional-commits.ts">
+  <summary><span class="issue-key">AaKNYCkrdFLeNZfjAKLl</span><span class="pill needs_attention">Needs Attention</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>typescript:S2201</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:src/conventional-commits.ts</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>3</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>5 min</dd></div>
+    </dl>
+    <p class="reason"><strong>Failure reason:</strong> Validation Failed: {&quot;resource&quot;:&quot;PullRequest&quot;,&quot;field&quot;:&quot;head&quot;,&quot;code&quot;:&quot;invalid&quot;} - https://docs.github.com/rest/pulls/pulls#create-a-pull-request</p>
+    
+  </div>
+</details><details class="issue-card" data-outcome="attention" data-search="aaknyckrdflenzfjaklk typescript:s8786 v0ice-04_devmoji:src/conventional-commits.ts">
+  <summary><span class="issue-key">AaKNYCkrdFLeNZfjAKLk</span><span class="pill needs_attention">Needs Attention</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>typescript:S8786</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:src/conventional-commits.ts</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>3</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>20 min</dd></div>
+    </dl>
+    <p class="reason"><strong>Failure reason:</strong> warning: Custom provider profile &quot;nvidia-nemotron&quot; bypasses the URL allow-list; verify base_url=https://integrate.api.nvidia.com is trusted before credentials are sent to it. (provider_profiles.nvidia-nemotron)
+tirion: session sess_b6d239ff7fe55404
+tool: read_slice, src/conventional-commits.ts
+tool: read_slice, src/conventional-commits.ts
+tool: glob, **/__tests__/**/*.ts
+tool: read_slice, __tests__/conventional-commits.ts
+tool: shell, yarn test --testPathPattern=&quot;conventional-commits&quot; 2&gt;&amp;1
+tool: shell, yarn test --testPathPattern=&quot;conventional-commits&quot; 2&gt;&amp;1, failed: exit 127
+tool: shell, npm test -- --testPathPattern=&quot;conventional-commits&quot; 2&gt;&amp;1
+tool: task_output, 5
+tool: task_stop, 5
+tool: apply_patch
+tool: apply_patch, failed: invalid tool arguments: `operations` arrived as JSON text that breaks at line 1 column 117, after `…&quot; regex =\n /(?&lt;type&gt;:?[a-z-]+)(?:\(`, so nothing was applied. Send `operations` as a native JSON array of operation objects, not a quoted string
+tool: apply_patch
+tool: apply_patch, failed: invalid tool arguments: `operations` arrived as JSON text that breaks at line 1 column 117, after `…&quot; regex =\n /(?&lt;type&gt;:?[a-z-]+)(?:\(`, so nothing was applied. Send `operations` as a native JSON array of operation objects, not a quoted string
+tool: write_file, src/conventional-commits.ts
+tool: read_slice, src/conventional-commits.ts
+tool: shell, npx tsc --noEmit src/conventional-commits.ts 2&gt;&amp;1
+tool: shell, npx tsc --noEmit src/conventional-commits.ts 2&gt;&amp;1, failed: exit 2
+tool: shell, git add src/conventional-commits.ts &amp;&amp; git commit -m &quot;fix: simplify regex to avoid super-linear backtracking (typescript:S8786)&quot; 2&gt;&amp;1
+tirion: provider retry 1, rate limited, retrying in 0s
+permission: allowed once: the selected permission was applied
+tool: shell, git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1
+warning: Access: The sandbox may have blocked `git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1, failed: exit 128
+permission: allowed once: the selected permission was applied
+tool: shell, git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1
+warning: Access: The sandbox may have blocked `git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1, failed: exit 128
+tool: shell, npx jest --testPathPattern=&quot;conventional-commits&quot; 2&gt;&amp;1
+tool: task_stop, 12
+tool: shell, git status 2&gt;&amp;1
+tool: shell, git diff HEAD~1 2&gt;&amp;1
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: incomplete after 13m 51s, 20 tool calls, 8 incomplete, 2 files, nvidia/nemotron-3-ultra-550b-a55b, 401,690 input and 6,327 output tokens, session sess_b6d239ff7fe55404
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `npx tsc --noEmit src/conventional-commits.ts` still fails, continue it in the session with `tirion --resume sess_b6d239ff7fe55404`
+</p>
+    
+  </div>
+</details><details class="issue-card" data-outcome="other" data-search="aaknyckrdflenzfjaklm typescript:s8786 v0ice-04_devmoji:src/conventional-commits.ts">
+  <summary><span class="issue-key">AaKNYCkrdFLeNZfjAKLm</span><span class="pill observed">Observed</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>typescript:S8786</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:src/conventional-commits.ts</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>0</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>20 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="other" data-search="aaknyckrdflenzfjakln typescript:s8786 v0ice-04_devmoji:src/conventional-commits.ts">
+  <summary><span class="issue-key">AaKNYCkrdFLeNZfjAKLn</span><span class="pill observed">Observed</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>typescript:S8786</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:src/conventional-commits.ts</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>0</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>20 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="other" data-search="aaknycl6dflenzfjaklo typescript:s8786 v0ice-04_devmoji:src/scripts/updater.ts">
+  <summary><span class="issue-key">AaKNYCl6dFLeNZfjAKLo</span><span class="pill observed">Observed</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>typescript:S8786</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:src/scripts/updater.ts</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>0</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>20 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="other" data-search="aaknycl8dflenzfjakls githubactions:s6505 v0ice-04_devmoji:.github/workflows/build.yml">
+  <summary><span class="issue-key">AaKNYCl8dFLeNZfjAKLs</span><span class="pill observed">Observed</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>githubactions:S6505</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:.github/workflows/build.yml</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>0</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>30 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="other" data-search="aaknycl8dflenzfjaklq githubactions:s6505 v0ice-04_devmoji:.github/workflows/build.yml">
+  <summary><span class="issue-key">AaKNYCl8dFLeNZfjAKLq</span><span class="pill observed">Observed</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>githubactions:S6505</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:.github/workflows/build.yml</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>0</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>30 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="other" data-search="aaknycl8dflenzfjaklt githubactions:s8543 v0ice-04_devmoji:.github/workflows/build.yml">
+  <summary><span class="issue-key">AaKNYCl8dFLeNZfjAKLt</span><span class="pill observed">Observed</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>githubactions:S8543</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:.github/workflows/build.yml</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>0</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>60 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="other" data-search="aaknycl8dflenzfjaklr githubactions:s8543 v0ice-04_devmoji:.github/workflows/build.yml">
+  <summary><span class="issue-key">AaKNYCl8dFLeNZfjAKLr</span><span class="pill observed">Observed</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>githubactions:S8543</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_devmoji:.github/workflows/build.yml</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>0</dd></div>
+      <div><dt>Pull request</dt><dd><span>No pull request link</span></dd></div>
+      <div><dt>Estimated effort</dt><dd>60 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details></div>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel" aria-labelledby="attention-heading">
+      <h2 id="attention-heading">Needs Your Attention</h2>
+      <p class="empty">Morning checklist · progress is saved in this browser.</p>
+      <div class="checklist"><label class="check-item"><input type="checkbox" data-check-id="AaKNYCl6dFLeNZfjAKLp"><span><strong>AaKNYCl6dFLeNZfjAKLp</strong> — warning: Custom provider profile &quot;nvidia-nemotron&quot; bypasses the URL allow-list; verify base_url=https://integrate.api.nvidia.com is trusted before credentials are sent to it. (provider_profiles.nvidia-nemotron)
+tirion: session sess_69297fdddcf55d08
+tool: read_slice, src/scripts/updater.ts
+tool: read_slice, src/scripts/updater.ts
+tool: grep, parseInt
+tool: grep, parseInt
+tool: read_slice, src/scripts/updater.ts
+tool: grep, parseInt\(
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: read_slice, src/scripts/updater.ts
+tool: glob, **/*updater*test*
+tool: glob, **/__tests__/*
+tool: grep, updater
+tool: read_slice, package.json
+tool: shell, npx jest 2&gt;&amp;1
+warning: Access: The sandbox may have blocked `npx jest 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, npx jest 2&gt;&amp;1, failed: exit 1
+tool: shell, npx jest 2&gt;&amp;1
+warning: Access: The sandbox may have blocked `npx jest 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, npx jest 2&gt;&amp;1, failed: exit 1
+tool: shell, npx tsc -p tsconfig.build.json --noEmit 2&gt;&amp;1
+tool: shell, npx tsc -p tsconfig.build.json --noEmit 2&gt;&amp;1, failed: exit 2
+tool: shell, yarn install 2&gt;&amp;1
+tool: shell, yarn install 2&gt;&amp;1, failed: exit 127
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: shell, npm install 2&gt;&amp;1
+tool: task_output, 14
+tool: shell, npm install --legacy-peer-deps 2&gt;&amp;1
+tool: task_output, 15
+tool: shell, pkill -f &quot;npm install&quot; 2&gt;/dev/null; true
+tool: shell, pkill -f &quot;npm install&quot; 2&gt;/dev/null; true, failed: invalid tool arguments: `pkill -f &quot;npm install&quot;` would also signal the shell running this command (`bash`), whose command line holds the pattern itself, which would stop this command partway with exit 143, so nothing ran. Keep the pattern from matching its own text by bracketing one character: `pkill -f &#39;[s]erver.py&#39;` matches `server.py` but not itself.
+tool: read_slice, src/scripts/updater.ts
+tool: grep, \bparseInt\(
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: grep, \bparseInt\s*\(
+tool: grep, parseInt
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: read_slice, src/scripts/updater.ts
+tool: shell, git status
+tool: shell, git log --oneline -5
+tool: shell, git show 51f0c8d --stat
+tool: shell, git show 51f0c8d
+permission: allowed once: the selected permission was applied
+tool: shell, git push origin night-janitor/aaknycl6dflenzfjaklp 2&gt;&amp;1
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: task_output, 25
+tirion: provider retry 1, rate limited, retrying in 0s
+warning: Access: The sandbox may have blocked `git push origin night-janitor/aaknycl6dflenzfjaklp 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: task_output, 25
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: read_slice, src/scripts/updater.ts
+tirion: provider retry 1, rate limited, retrying in 0s
+tool: shell, npx eslint src/scripts/updater.ts 2&gt;&amp;1
+tool: shell, git diff HEAD~1 src/scripts/updater.ts
+tirion: provider retry 1, rate limited, retrying in 0s
+tirion: provider retry 1, rate limited, retrying in 0s
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: incomplete after 11m 02s, 35 tool calls, 6 incomplete, 2 files, nvidia/nemotron-3-ultra-550b-a55b, 759,887 input and 5,534 output tokens, session sess_69297fdddcf55d08
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `npx tsc -p tsconfig.build.json --noEmit` still fails, continue it in the session with `tirion --resume sess_69297fdddcf55d08`
+</span></label><label class="check-item"><input type="checkbox" data-check-id="AaKNYCkrdFLeNZfjAKLl"><span><strong>AaKNYCkrdFLeNZfjAKLl</strong> — Validation Failed: {&quot;resource&quot;:&quot;PullRequest&quot;,&quot;field&quot;:&quot;head&quot;,&quot;code&quot;:&quot;invalid&quot;} - https://docs.github.com/rest/pulls/pulls#create-a-pull-request</span></label><label class="check-item"><input type="checkbox" data-check-id="AaKNYCkrdFLeNZfjAKLk"><span><strong>AaKNYCkrdFLeNZfjAKLk</strong> — warning: Custom provider profile &quot;nvidia-nemotron&quot; bypasses the URL allow-list; verify base_url=https://integrate.api.nvidia.com is trusted before credentials are sent to it. (provider_profiles.nvidia-nemotron)
+tirion: session sess_b6d239ff7fe55404
+tool: read_slice, src/conventional-commits.ts
+tool: read_slice, src/conventional-commits.ts
+tool: glob, **/__tests__/**/*.ts
+tool: read_slice, __tests__/conventional-commits.ts
+tool: shell, yarn test --testPathPattern=&quot;conventional-commits&quot; 2&gt;&amp;1
+tool: shell, yarn test --testPathPattern=&quot;conventional-commits&quot; 2&gt;&amp;1, failed: exit 127
+tool: shell, npm test -- --testPathPattern=&quot;conventional-commits&quot; 2&gt;&amp;1
+tool: task_output, 5
+tool: task_stop, 5
+tool: apply_patch
+tool: apply_patch, failed: invalid tool arguments: `operations` arrived as JSON text that breaks at line 1 column 117, after `…&quot; regex =\n /(?&lt;type&gt;:?[a-z-]+)(?:\(`, so nothing was applied. Send `operations` as a native JSON array of operation objects, not a quoted string
+tool: apply_patch
+tool: apply_patch, failed: invalid tool arguments: `operations` arrived as JSON text that breaks at line 1 column 117, after `…&quot; regex =\n /(?&lt;type&gt;:?[a-z-]+)(?:\(`, so nothing was applied. Send `operations` as a native JSON array of operation objects, not a quoted string
+tool: write_file, src/conventional-commits.ts
+tool: read_slice, src/conventional-commits.ts
+tool: shell, npx tsc --noEmit src/conventional-commits.ts 2&gt;&amp;1
+tool: shell, npx tsc --noEmit src/conventional-commits.ts 2&gt;&amp;1, failed: exit 2
+tool: shell, git add src/conventional-commits.ts &amp;&amp; git commit -m &quot;fix: simplify regex to avoid super-linear backtracking (typescript:S8786)&quot; 2&gt;&amp;1
+tirion: provider retry 1, rate limited, retrying in 0s
+permission: allowed once: the selected permission was applied
+tool: shell, git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1
+warning: Access: The sandbox may have blocked `git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1, failed: exit 128
+permission: allowed once: the selected permission was applied
+tool: shell, git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1
+warning: Access: The sandbox may have blocked `git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, git push origin night-janitor/aaknyckrdflenzfjaklk 2&gt;&amp;1, failed: exit 128
+tool: shell, npx jest --testPathPattern=&quot;conventional-commits&quot; 2&gt;&amp;1
+tool: task_stop, 12
+tool: shell, git status 2&gt;&amp;1
+tool: shell, git diff HEAD~1 2&gt;&amp;1
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: incomplete after 13m 51s, 20 tool calls, 8 incomplete, 2 files, nvidia/nemotron-3-ultra-550b-a55b, 401,690 input and 6,327 output tokens, session sess_b6d239ff7fe55404
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `npx tsc --noEmit src/conventional-commits.ts` still fails, continue it in the session with `tirion --resume sess_b6d239ff7fe55404`
+</span></label></div>
+    </section>
+    <section class="panel" aria-labelledby="outcomes-heading">
+      <h2 id="outcomes-heading">Outcomes</h2>
+      <svg viewBox="0 0 520 176" role="img" aria-labelledby="chart-title chart-desc">
+        <title id="chart-title">Issue outcome bar chart</title><desc id="chart-desc">0 merged, 3 needing attention, 7 observed or awaiting merge.</desc><text x="0" y="41" class="bar-label">Fixed & Merged</text><rect x="174" y="28" width="300" height="22" rx="7" class="bar-track"/><rect x="174" y="28" width="0" height="22" rx="7" fill="#6ee7b7"/><text x="486" y="43" class="bar-value">0</text><text x="0" y="95" class="bar-label">Needs Attention</text><rect x="174" y="82" width="300" height="22" rx="7" class="bar-track"/><rect x="174" y="82" width="129" height="22" rx="7" fill="#fda4af"/><text x="486" y="97" class="bar-value">3</text><text x="0" y="149" class="bar-label">Observed / Awaiting</text><rect x="174" y="136" width="300" height="22" rx="7" class="bar-track"/><rect x="174" y="136" width="300" height="22" rx="7" fill="#93c5fd"/><text x="486" y="151" class="bar-value">7</text>
+      </svg>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="timeline-heading">
+    <h2 id="timeline-heading">Cycle &amp; Crash-Recovery Timeline</h2>
+    <ol class="timeline"><li class="timeline-event cycle"><time datetime="2026-12-19T08:29:19.551Z">2026-12-19T08:29:19.551Z</time><div><strong>Cycle 1 · dry_run</strong><p>10 issues found, 0 merged</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T09:47:32.331Z">2026-12-19T09:47:32.331Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 2 from the last atomic checkpoint · checkpoint 2026-12-19T08:29:20.647Z</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T09:47:32.382Z">2026-12-19T09:47:32.382Z</time><div><strong>Cycle 2 · completed</strong><p>10 issues found, 0 merged · crash recovery active</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T09:56:22.595Z">2026-12-19T09:56:22.595Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 3 from the last atomic checkpoint · checkpoint 2026-12-19T09:56:01.242Z</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T09:56:22.623Z">2026-12-19T09:56:22.623Z</time><div><strong>Cycle 3 · completed</strong><p>10 issues found, 0 merged · crash recovery active</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T10:32:02.160Z">2026-12-19T10:32:02.160Z</time><div><strong>Cycle 4 · completed</strong><p>10 issues found, 0 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T11:13:16.445Z">2026-12-19T11:13:16.445Z</time><div><strong>Cycle 5 · completed</strong><p>9 issues found, 0 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T11:56:41.062Z">2026-12-19T11:56:41.062Z</time><div><strong>Cycle 6 · completed</strong><p>9 issues found, 0 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T12:38:26.693Z">2026-12-19T12:38:26.693Z</time><div><strong>Cycle 7 · completed</strong><p>9 issues found, 0 merged</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T12:57:37.534Z">2026-12-19T12:57:37.534Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 8 from the last atomic checkpoint · checkpoint 2026-12-19T12:57:29.542Z</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T12:57:37.586Z">2026-12-19T12:57:37.586Z</time><div><strong>Cycle 8 · completed</strong><p>8 issues found, 0 merged · crash recovery active</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T13:42:44.726Z">2026-12-19T13:42:44.726Z</time><div><strong>Cycle 9 · completed</strong><p>8 issues found, 0 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-19T14:27:48.050Z">2026-12-19T14:27:48.050Z</time><div><strong>Cycle 10 · completed</strong><p>8 issues found, 0 merged</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:42:14.364Z">2026-12-19T14:42:14.364Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:41:57.986Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:42:28.555Z">2026-12-19T14:42:28.555Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:42:14.401Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:42:53.340Z">2026-12-19T14:42:53.340Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:42:28.580Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:43:23.458Z">2026-12-19T14:43:23.458Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:42:53.378Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:44:13.248Z">2026-12-19T14:44:13.248Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:43:23.489Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:45:00.628Z">2026-12-19T14:45:00.628Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:44:13.302Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:45:50.413Z">2026-12-19T14:45:50.413Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:45:00.692Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:46:41.863Z">2026-12-19T14:46:41.863Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:45:50.459Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:47:28.878Z">2026-12-19T14:47:28.878Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:46:41.968Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:48:19.254Z">2026-12-19T14:48:19.254Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:47:29.018Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:49:06.784Z">2026-12-19T14:49:06.784Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:48:19.324Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:49:54.653Z">2026-12-19T14:49:54.653Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:49:06.853Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:50:36.915Z">2026-12-19T14:50:36.915Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:49:54.729Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:51:23.318Z">2026-12-19T14:51:23.318Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:50:36.963Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:52:04.939Z">2026-12-19T14:52:04.939Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:51:23.448Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:52:48.635Z">2026-12-19T14:52:48.635Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:52:04.978Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:53:36.441Z">2026-12-19T14:53:36.441Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:52:48.695Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:54:23.334Z">2026-12-19T14:54:23.334Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:53:36.547Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:55:09.277Z">2026-12-19T14:55:09.277Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:54:23.429Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:56:08.779Z">2026-12-19T14:56:08.779Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:55:09.354Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:57:14.514Z">2026-12-19T14:57:14.514Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:56:09.427Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:58:08.884Z">2026-12-19T14:58:08.884Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:57:14.693Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:59:05.851Z">2026-12-19T14:59:05.851Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:58:08.985Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T14:59:49.785Z">2026-12-19T14:59:49.785Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:59:05.899Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:00:31.027Z">2026-12-19T15:00:31.027Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T14:59:49.864Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:01:11.408Z">2026-12-19T15:01:11.408Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:00:31.112Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:01:57.233Z">2026-12-19T15:01:57.233Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:01:11.461Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:02:36.672Z">2026-12-19T15:02:36.672Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:01:57.288Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:03:16.754Z">2026-12-19T15:03:16.754Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:02:36.713Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:03:58.810Z">2026-12-19T15:03:58.810Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:03:16.784Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:04:39.076Z">2026-12-19T15:04:39.076Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:03:58.850Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:05:25.376Z">2026-12-19T15:05:25.376Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:04:39.121Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:06:04.639Z">2026-12-19T15:06:04.639Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:05:25.406Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:06:44.974Z">2026-12-19T15:06:44.974Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:06:04.678Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:07:23.988Z">2026-12-19T15:07:23.988Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:06:45.033Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:08:04.947Z">2026-12-19T15:08:04.947Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:07:24.027Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:08:45.555Z">2026-12-19T15:08:45.555Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:08:04.989Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:09:23.568Z">2026-12-19T15:09:23.568Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:08:45.592Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:10:03.817Z">2026-12-19T15:10:03.817Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:09:23.623Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:10:42.780Z">2026-12-19T15:10:42.780Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:10:03.856Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:11:22.216Z">2026-12-19T15:11:22.216Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:10:42.838Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:12:03.208Z">2026-12-19T15:12:03.208Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:11:22.260Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:12:46.983Z">2026-12-19T15:12:46.983Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:12:03.511Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:13:28.559Z">2026-12-19T15:13:28.559Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:12:47.024Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:14:07.303Z">2026-12-19T15:14:07.303Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:13:28.586Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:14:45.402Z">2026-12-19T15:14:45.402Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:14:07.344Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:15:26.803Z">2026-12-19T15:15:26.803Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:14:45.453Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:16:08.830Z">2026-12-19T15:16:08.830Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:15:26.863Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:17:03.304Z">2026-12-19T15:17:03.304Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:16:09.150Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:18:08.037Z">2026-12-19T15:18:08.037Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:17:06.338Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:18:51.218Z">2026-12-19T15:18:51.218Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:18:08.073Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:19:32.451Z">2026-12-19T15:19:32.451Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:18:51.267Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:20:13.818Z">2026-12-19T15:20:13.818Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:19:32.489Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:20:53.186Z">2026-12-19T15:20:53.186Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:20:13.852Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:21:33.947Z">2026-12-19T15:21:33.947Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:20:53.210Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:22:13.609Z">2026-12-19T15:22:13.609Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:21:33.974Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:22:51.790Z">2026-12-19T15:22:51.790Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:22:13.658Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:23:31.627Z">2026-12-19T15:23:31.627Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:22:51.833Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:24:10.346Z">2026-12-19T15:24:10.346Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:23:31.684Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:24:49.000Z">2026-12-19T15:24:49.000Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:24:10.386Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:25:29.876Z">2026-12-19T15:25:29.876Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:24:49.049Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:26:10.163Z">2026-12-19T15:26:10.163Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:25:29.924Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:26:50.696Z">2026-12-19T15:26:50.696Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:26:10.206Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:27:33.805Z">2026-12-19T15:27:33.805Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:26:50.748Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:28:13.803Z">2026-12-19T15:28:13.803Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:27:33.857Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:28:53.235Z">2026-12-19T15:28:53.235Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:28:13.848Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:29:32.410Z">2026-12-19T15:29:32.410Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:28:53.256Z</p></div></li><li class="timeline-event recovery"><time datetime="2026-12-19T15:30:11.633Z">2026-12-19T15:30:11.633Z</time><div><strong>Crash recovery</strong><p>Resumed night shift at cycle 11 from the last atomic checkpoint · checkpoint 2026-12-19T15:29:32.446Z</p></div></li></ol>
+  </section>
+  <footer>Self-contained Night Janitor report · Started 2026-12-19T08:29:19.519Z · Finished 2026-12-19T15:30:11.706Z</footer>
+</main>
+<script>
+(() => {
+  const cards = Array.from(document.querySelectorAll('.issue-card'));
+  const tabs = Array.from(document.querySelectorAll('[data-filter]'));
+  const search = document.getElementById('issue-search');
+  const visibleCount = document.getElementById('visible-count');
+  let filter = 'all';
+  function applyFilters() {
+    const query = search.value.trim().toLowerCase();
+    let visible = 0;
+    for (const card of cards) {
+      const matchesTab = filter === 'all' || card.dataset.outcome === filter;
+      const matchesSearch = !query || card.dataset.search.includes(query);
+      card.hidden = !(matchesTab && matchesSearch);
+      if (!card.hidden) visible += 1;
+    }
+    visibleCount.textContent = visible + ' of ' + cards.length + ' issues';
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      filter = tab.dataset.filter;
+      for (const item of tabs) item.setAttribute('aria-selected', String(item === tab));
+      applyFilters();
+    });
+  }
+  search.addEventListener('input', applyFilters);
+  applyFilters();
+
+  const storageKey = 'night-janitor-checklist:' + document.body.dataset.reportDate;
+  const checkboxes = Array.from(document.querySelectorAll('[data-check-id]'));
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch { saved = {}; }
+  for (const checkbox of checkboxes) {
+    checkbox.checked = saved[checkbox.dataset.checkId] === true;
+    checkbox.addEventListener('change', () => {
+      saved[checkbox.dataset.checkId] = checkbox.checked;
+      try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* Storage can be disabled; the checklist still works for this view. */ }
+    });
+  }
+})();
+</script>
+</body>
+</html>

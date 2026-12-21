@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { Octokit } from "octokit";
+import { cleanEnvironment } from "./workspace.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -29,6 +29,9 @@ export interface GitHubApi {
   readonly issues: {
     createComment(parameters: Record<string, unknown>): Promise<{ data: unknown }>;
   };
+  readonly repos?: {
+    get(parameters: Record<string, unknown>): Promise<{ data: { default_branch?: string } }>;
+  };
 }
 
 export interface GitHubClientOptions {
@@ -36,6 +39,7 @@ export interface GitHubClientOptions {
   readonly repo: string;
   readonly token?: string;
   readonly api?: GitHubApi;
+  readonly baseBranch?: string;
 }
 
 export interface OpenPullRequestInput {
@@ -71,12 +75,14 @@ function errorStatus(error: unknown): number | undefined {
 export class GitHubClient {
   readonly owner: string;
   readonly repo: string;
+  baseBranch: string;
   private readonly api: GitHubApi;
 
   constructor(options: GitHubClientOptions) {
     if (!options.api && !options.token) throw new Error("GitHubClient requires a token or an API client");
     this.owner = options.owner;
     this.repo = options.repo;
+    this.baseBranch = options.baseBranch ?? "main";
     this.api = options.api ?? new Octokit({ auth: options.token }).rest as unknown as GitHubApi;
   }
 
@@ -86,6 +92,27 @@ export class GitHubClient {
 
   private parameters(extra: Record<string, unknown> = {}): Record<string, unknown> {
     return { owner: this.owner, repo: this.repo, ...extra };
+  }
+
+  /** Read the repository's default branch so forks that use master or develop work too. */
+  async getDefaultBranch(): Promise<string | undefined> {
+    if (!this.api.repos) return undefined;
+    const { data } = await this.api.repos.get(this.parameters());
+    return data.default_branch;
+  }
+
+  /**
+   * Find an open pull request created for this issue by any attempt (branches are janitor/<slug>-a<attempt>).
+   * This is what keeps a restarted process from opening a second pull request for the same issue.
+   */
+  async findOpenPullRequestForIssue(slug: string): Promise<PullRequest | undefined> {
+    const prefix = `janitor/${slug}`;
+    for (let page = 1; ; page += 1) {
+      const { data } = await this.api.pulls.list(this.parameters({ state: "open", per_page: 100, page }));
+      const match = data.find((pullRequest) => pullRequest.head.ref === prefix || pullRequest.head.ref.startsWith(`${prefix}-a`));
+      if (match) return match;
+      if (data.length < 100) return undefined;
+    }
   }
 
   async findPullRequestByBranch(branch: string): Promise<PullRequest | undefined> {
@@ -107,7 +134,7 @@ export class GitHubClient {
       title: input.title,
       body: input.body,
       head: input.branch,
-      base: input.base ?? "main",
+      base: input.base ?? this.baseBranch,
     }));
     return { pullRequest: data, created: true };
   }
@@ -170,6 +197,10 @@ export interface CheckoutManagerOptions {
   readonly repositoryUrl: string;
   readonly rootDirectory?: string;
   readonly baseBranch?: string;
+  /** Used only for git over HTTPS to github.com, passed as an environment header and never written to disk or logs. */
+  readonly token?: string;
+  readonly authorName?: string;
+  readonly authorEmail?: string;
 }
 
 function safeName(value: string): string {
@@ -181,30 +212,86 @@ function safeName(value: string): string {
 export class CheckoutManager {
   private readonly repositoryUrl: string;
   private readonly rootDirectory: string;
-  private readonly baseBranch: string;
+  private baseBranch: string;
+  private readonly token?: string;
+  private readonly authorName: string;
+  private readonly authorEmail: string;
 
   constructor(options: CheckoutManagerOptions) {
     this.repositoryUrl = options.repositoryUrl;
     this.rootDirectory = resolve(options.rootDirectory ?? "checkouts");
     this.baseBranch = options.baseBranch ?? "main";
+    if (options.token) this.token = options.token;
+    this.authorName = options.authorName ?? "Night Janitor";
+    this.authorEmail = options.authorEmail ?? "night-janitor@users.noreply.github.com";
   }
 
-  private async git(arguments_: readonly string[], cwd?: string): Promise<void> {
-    await execFileAsync("git", [...arguments_], { cwd, maxBuffer: 1024 * 1024 });
+  setBaseBranch(branch: string): void {
+    this.baseBranch = branch;
   }
 
+  private gitEnvironment(): Record<string, string> {
+    const environment: Record<string, string> = { ...cleanEnvironment(), GIT_TERMINAL_PROMPT: "0" };
+    if (this.token && this.repositoryUrl.startsWith("https://github.com/")) {
+      const basic = Buffer.from(`x-access-token:${this.token}`, "utf8").toString("base64");
+      environment.GIT_CONFIG_COUNT = "1";
+      environment.GIT_CONFIG_KEY_0 = "http.https://github.com/.extraheader";
+      environment.GIT_CONFIG_VALUE_0 = `AUTHORIZATION: basic ${basic}`;
+    }
+    return environment;
+  }
+
+  private async git(arguments_: readonly string[], cwd?: string): Promise<string> {
+    try {
+      const { stdout } = await execFileAsync("git", [...arguments_], {
+        ...(cwd ? { cwd } : {}),
+        env: this.gitEnvironment(),
+        maxBuffer: 4 * 1024 * 1024,
+        timeout: 180_000,
+      });
+      return stdout;
+    } catch (error) {
+      const failure = error as { stderr?: string; message?: string };
+      // Never include the environment: only git's own message, with any URL credentials removed.
+      const detail = (failure.stderr || failure.message || "git failed").replace(/\/\/[^/@\s]+@/g, "//[REDACTED]@").trim();
+      throw new Error(`git ${arguments_[0] ?? ""} failed: ${detail.slice(0, 600)}`);
+    }
+  }
+
+  /** Always start from a fresh clone, so a retry or a restart never inherits half-finished work. */
   async prepare(issueKey: string, branch: string): Promise<Checkout> {
     await mkdir(this.rootDirectory, { recursive: true });
     const path = join(this.rootDirectory, safeName(issueKey));
-    if (existsSync(path)) {
-      if (!existsSync(join(path, ".git"))) throw new Error(`Checkout path exists but is not a Git repository: ${path}`);
-      await this.git(["checkout", branch], path);
-      return { path, branch };
-    }
-
+    await rm(path, { recursive: true, force: true });
     await this.git(["clone", "--single-branch", "--branch", this.baseBranch, this.repositoryUrl, path]);
     await this.git(["checkout", "-b", branch], path);
     return { path, branch };
+  }
+
+  /** Paths changed in the working tree (modified, added or deleted), one entry per file. */
+  async changedFiles(path: string): Promise<string[]> {
+    const output = await this.git(["status", "--porcelain", "--untracked-files=all"], path);
+    return output
+      .split("\n")
+      .map((line) => line.slice(3).trim())
+      .filter((line) => line.length > 0);
+  }
+
+  async commitAll(path: string, message: string): Promise<void> {
+    await this.git(["add", "-A"], path);
+    await this.git(
+      ["-c", `user.name=${this.authorName}`, "-c", `user.email=${this.authorEmail}`, "commit", "--no-verify", "-m", message],
+      path,
+    );
+  }
+
+  /** Push the checked-out branch without force. Throws with git's message when GitHub refuses. */
+  async push(path: string, branch: string): Promise<void> {
+    await this.git(["push", "origin", `HEAD:refs/heads/${branch}`], path);
+  }
+
+  async headSha(path: string): Promise<string> {
+    return (await this.git(["rev-parse", "HEAD"], path)).trim();
   }
 
   async remove(issueKey: string): Promise<void> {

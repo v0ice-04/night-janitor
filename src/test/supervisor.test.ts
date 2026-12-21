@@ -1,160 +1,117 @@
-import { test, describe, vi, beforeEach, afterEach, expect } from "vitest";
 import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, test, vi } from "vitest";
 import { NightJanitorSupervisor, runSupervised } from "../supervisor.js";
-import { createLogger } from "../logger.js";
+
+function quietLogger() {
+  return { runId: "t", jsonlPath: "", textPath: "", info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
+}
+
+const instantly = async () => {};
 
 describe("NightJanitorSupervisor", () => {
-  const mockLogger = {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    debug: vi.fn(),
-  };
-
+  let directory: string;
   beforeEach(() => {
-    vi.clearAllMocks();
-    mockLogger.info.mockReset();
-    mockLogger.warn.mockReset();
-    mockLogger.error.mockReset();
-    mockLogger.debug.mockReset();
+    directory = mkdtempSync(join(tmpdir(), "nj-supervisor-"));
+  });
+  afterEach(() => rmSync(directory, { recursive: true, force: true }));
+
+  /** A child that runs `first` the first time and `later` afterwards, using a marker file. */
+  function flaky(first: string, later: string): string[] {
+    const marker = join(directory, "marker");
+    return ["-e", `const fs=require("fs");const m=${JSON.stringify(marker)};if(fs.existsSync(m)){${later}}else{fs.writeFileSync(m,"x");${first}}`];
+  }
+
+  test("stops for good when the child exits cleanly, and does not restart it", async () => {
+    const logger = quietLogger();
+    const result = await runSupervised({ command: process.execPath, args: ["-e", "process.exit(0)"], runHours: 1, logger, sleep: instantly });
+    assert.equal(result.completed, true);
+    assert.equal(result.restarts, 0);
+    assert.equal(result.gaveUp, false);
+    assert.equal(logger.info.mock.calls.filter((call) => call[0] === "Starting Night Janitor").length, 1);
   });
 
-  test("computeBackoff calculates exponential backoff with jitter", () => {
-    const supervisor = new NightJanitorSupervisor({
-      command: "node",
-      args: ["-e", "process.exit(0)"],
+  test("restarts after a crash with a non-zero exit code, then finishes when the child succeeds", async () => {
+    const result = await runSupervised({ command: process.execPath, args: flaky("process.exit(1)", "process.exit(0)"), runHours: 1, logger: quietLogger(), sleep: instantly });
+    assert.equal(result.restarts, 1);
+    assert.equal(result.completed, true);
+  });
+
+  test("restarts after the child is killed by a signal (the pull-the-plug case)", async () => {
+    const result = await runSupervised({ command: process.execPath, args: flaky('process.kill(process.pid,"SIGKILL")', "process.exit(0)"), runHours: 1, logger: quietLogger(), sleep: instantly });
+    assert.equal(result.restarts, 1);
+    assert.equal(result.completed, true);
+  });
+
+  test("gives up on a crash loop instead of restarting forever", async () => {
+    const logger = quietLogger();
+    const result = await runSupervised({
+      command: process.execPath,
+      args: ["-e", "process.exit(1)"],
       runHours: 1,
-      logger: mockLogger,
-      backoffBaseMs: 1000,
-      backoffMaxMs: 30000,
+      logger,
+      sleep: instantly,
+      maxCrashesInWindow: 2,
     });
-
-    // Access private method via bracket notation
-    const backoff0 = (supervisor as any).computeBackoff(0); // First restart (attempt 1)
-    const backoff1 = (supervisor as any).computeBackoff(1); // Second restart (attempt 2)
-    const backoff2 = (supervisor as any).computeBackoff(2); // Third restart (attempt 3)
-
-    // backoff = base * 2^attempt + jitter (where jitter is 0 to base*0.5)
-    // attempt 0: 1000 * 1 + 0-500 = 1000-1500
-    assert.ok(backoff0 >= 1000 && backoff0 <= 1500, `backoff0: ${backoff0}`);
-    // attempt 1: 1000 * 2 + 0-500 = 2000-2500
-    assert.ok(backoff1 >= 2000 && backoff1 <= 2500, `backoff1: ${backoff1}`);
-    // attempt 2: 1000 * 4 + 0-500 = 4000-4500
-    assert.ok(backoff2 >= 4000 && backoff2 <= 4500, `backoff2: ${backoff2}`);
+    assert.equal(result.gaveUp, true);
+    assert.equal(result.completed, false);
+    assert.equal(result.restarts, 2);
+    assert.equal(logger.error.mock.calls.some((call) => call[0].includes("Crash loop")), true);
   });
 
-  test("computeBackoff respects max limit", () => {
-    const supervisor = new NightJanitorSupervisor({
-      command: "node",
-      args: ["-e", "process.exit(0)"],
+  test("crashes outside the window do not count toward the crash loop limit", async () => {
+    let now = new Date("2026-01-02T00:00:00.000Z").getTime();
+    const supervisor = new NightJanitorSupervisor({ command: "x", args: [], runHours: 1, logger: quietLogger(), crashWindowMs: 1_000, maxCrashesInWindow: 2 });
+    const record = (supervisor as unknown as { recordCrash(at: number): boolean }).recordCrash.bind(supervisor);
+    assert.equal(record(now), false);
+    assert.equal(record(now + 100), false);
+    assert.equal(record(now + 200), true);
+    now += 60_000;
+    assert.equal(record(now), false);
+  });
+
+  test("does not start the child when the run window has already ended", async () => {
+    const result = await runSupervised({ command: process.execPath, args: ["-e", "process.exit(0)"], runHours: 0, logger: quietLogger(), sleep: instantly });
+    assert.equal(result.completed, false);
+    assert.equal(result.restarts, 0);
+  });
+
+  test("reports a command that cannot be started as a crash", async () => {
+    const result = await runSupervised({ command: join(directory, "no-such-binary"), args: [], runHours: 1, logger: quietLogger(), sleep: instantly, maxCrashesInWindow: 1 });
+    assert.equal(result.gaveUp, true);
+    assert.equal(result.exitCode, null);
+  });
+
+  test("forwards SIGTERM to the child and stops without restarting", async () => {
+    const logger = quietLogger();
+    const ready = join(directory, "ready");
+    const pending = runSupervised({
+      command: process.execPath,
+      args: ["-e", `require("fs").writeFileSync(${JSON.stringify(ready)},"1");process.on("SIGTERM",()=>process.exit(0));setInterval(()=>{},1000)`],
       runHours: 1,
-      logger: mockLogger,
-      backoffBaseMs: 10000,
-      backoffMaxMs: 15000,
+      logger,
+      sleep: instantly,
     });
-
-    const backoff = (supervisor as any).computeBackoff(5); // Would be huge without max
-    assert.ok(backoff <= 15000, `backoff ${backoff} exceeds max`);
+    for (let waited = 0; !existsSync(ready) && waited < 5_000; waited += 50) await new Promise((resolve) => setTimeout(resolve, 50));
+    process.emit("SIGTERM");
+    const result = await pending;
+    assert.equal(result.restarts, 0);
+    assert.equal(logger.info.mock.calls.some((call) => String(call[0]).includes("stopped by signal")), true);
   });
 
-  test("constructor sets deadline correctly", () => {
-    const fixedNow = new Date("2026-01-02T00:00:00.000Z");
-    const supervisor = new NightJanitorSupervisor({
-      command: "node",
-      args: ["-e", "process.exit(0)"],
-      runHours: 8,
-      logger: mockLogger,
-      now: () => fixedNow,
-    });
-
-    const deadline = (supervisor as any).deadline;
-    assert.equal(deadline, fixedNow.getTime() + 8 * 60 * 60 * 1000);
+  test("computeBackoff grows exponentially with jitter and respects the maximum", () => {
+    const supervisor = new NightJanitorSupervisor({ command: "node", args: [], runHours: 1, logger: quietLogger(), backoffBaseMs: 1000, backoffMaxMs: 5000 });
+    const backoff = (attempt: number) => (supervisor as unknown as { computeBackoff(attempt: number): number }).computeBackoff(attempt);
+    assert.ok(backoff(0) >= 1000 && backoff(0) <= 1500);
+    assert.ok(backoff(1) >= 2000 && backoff(1) <= 2500);
+    assert.ok(backoff(8) <= 5000);
   });
 
-  test("runSupervised function exports", () => {
-    assert.ok(typeof runSupervised === "function");
-  });
-
-  test("formatTimestamp formats correctly", () => {
-    const date = new Date("2026-01-02T03:04:05.000Z");
-    // Test the internal formatTimestamp function behavior
-    const formatted = date.toISOString().replace("T", " ").replace("Z", "");
-    assert.equal(formatted, "2026-01-02 03:04:05.000");
-  });
-
-  test("restarts counter increments internally", () => {
-    const supervisor = new NightJanitorSupervisor({
-      command: "node",
-      args: ["-e", "process.exit(0)"],
-      runHours: 1,
-      logger: mockLogger,
-    });
-    
-    // Test internal state access
-    assert.equal((supervisor as any).restarts, 0);
-    
-    // Simulate increment
-    (supervisor as any).restarts++;
-    assert.equal((supervisor as any).restarts, 1);
-  });
-
-  test("deadline is computed from runHours", () => {
-    const fixedNow = new Date("2026-01-02T00:00:00.000Z");
-    const runHours = 6;
-    const supervisor = new NightJanitorSupervisor({
-      command: "node",
-      args: ["-e", "process.exit(0)"],
-      runHours,
-      logger: mockLogger,
-      now: () => fixedNow,
-    });
-
-    const deadline = (supervisor as any).deadline;
-    const expectedDeadline = fixedNow.getTime() + runHours * 60 * 60 * 1000;
-    assert.equal(deadline, expectedDeadline);
-  });
-
-  test("startTime is set on construction", () => {
-    const fixedNow = new Date("2026-01-02T00:00:00.000Z");
-    const supervisor = new NightJanitorSupervisor({
-      command: "node",
-      args: ["-e", "process.exit(0)"],
-      runHours: 1,
-      logger: mockLogger,
-      now: () => fixedNow,
-    });
-
-    const startTime = (supervisor as any).startTime;
-    assert.equal(startTime.getTime(), fixedNow.getTime());
-  });
-
-  test("signal handlers are registered", () => {
-    const supervisor = new NightJanitorSupervisor({
-      command: "node",
-      args: ["-e", "process.exit(0)"],
-      runHours: 1,
-      logger: mockLogger,
-    });
-    
-    // Test that abort controller exists
-    const abort = (supervisor as any).abort;
-    assert.ok(abort instanceof AbortController);
-  });
-});
-
-// Test runSupervised function
-describe("runSupervised", () => {
-  test("exports function that returns Promise", async () => {
-    const { runSupervised } = await import("../supervisor.js");
-    
-    const result = runSupervised({
-      command: "echo",
-      args: ["test"],
-      runHours: 0.001, // Very short to exit quickly
-      logger: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
-    });
-    
-    assert.ok(result instanceof Promise);
-    // Don't await - we don't want to actually run it
+  test("the deadline is computed from the start time and the run hours", () => {
+    const fixed = new Date("2026-01-02T00:00:00.000Z");
+    const supervisor = new NightJanitorSupervisor({ command: "node", args: [], runHours: 6, logger: quietLogger(), now: () => fixed });
+    assert.equal((supervisor as unknown as { deadline: number }).deadline, fixed.getTime() + 6 * 3_600_000);
   });
 });

@@ -1,0 +1,7 @@
+{"timestamp":"2026-12-19T14:54:23.334Z","level":"info","message":"Checkpoint resumed","context":{"savedAt":"2026-12-19T14:53:36.547Z","cycle":10}}
+{"timestamp":"2026-12-19T14:54:23.425Z","level":"debug","message":"Checkpoint saved","context":{"cycle":10,"savedAt":"2026-12-19T14:54:23.339Z"}}
+{"timestamp":"2026-12-19T14:54:23.428Z","level":"info","message":"Deadline already reached; no cycles will run"}
+{"timestamp":"2026-12-19T14:54:23.477Z","level":"debug","message":"Checkpoint saved","context":{"cycle":10,"savedAt":"2026-12-19T14:54:23.429Z"}}
+{"timestamp":"2026-12-19T14:54:23.534Z","level":"info","message":"Run summary written","context":{"summaryPath":"runs/run-summary-2026-12-19T08-29-19-519Z.json","startedAt":"2026-12-19T08:29:19.519Z","finishedAt":"2026-12-19T14:54:23.482Z","totalDurationMs":23103963,"cycles":10,"issuesFixed":0,"issuesSkipped":3,"issuesFailed":0,"crashes":21,"restarts":21,"heartbeats":293}}
+{"timestamp":"2026-12-19T14:54:23.570Z","level":"info","message":"Morning report written","context":{"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-19.html"}}
+{"timestamp":"2026-12-19T14:54:23.571Z","level":"info","message":"Night shift complete","context":{"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-19.html","cycles":10}}

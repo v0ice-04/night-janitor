@@ -1,0 +1,208 @@
+2026-12-19T12:57:14.704Z INFO Supervisor starting night shift {"runHours":6,"deadline":"2026-12-19T18:57:14.703Z","command":"/usr/bin/node","args":["./dist/index.js"]}
+2026-12-19T12:57:14.719Z INFO Starting Night Janitor {"step":"initial start","restarts":0,"pid":355451}
+2026-12-19T14:41:58.826Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":6284106,"restarts":0}
+2026-12-19T14:41:58.835Z INFO Waiting before restart {"backoffMs":2384,"nextRestart":1}
+2026-12-19T14:42:01.237Z INFO Starting Night Janitor {"step":"restart #1","restarts":1,"pid":355451}
+2026-12-19T14:42:14.920Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":13683,"restarts":1}
+2026-12-19T14:42:14.920Z INFO Waiting before restart {"backoffMs":4001,"nextRestart":2}
+2026-12-19T14:42:18.922Z INFO Starting Night Janitor {"step":"restart #2","restarts":2,"pid":355451}
+2026-12-19T14:42:28.900Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9978,"restarts":2}
+2026-12-19T14:42:28.902Z INFO Waiting before restart {"backoffMs":8969,"nextRestart":3}
+2026-12-19T14:42:37.882Z INFO Starting Night Janitor {"step":"restart #3","restarts":3,"pid":355451}
+2026-12-19T14:42:53.788Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":15906,"restarts":3}
+2026-12-19T14:42:53.789Z INFO Waiting before restart {"backoffMs":16420,"nextRestart":4}
+2026-12-19T14:43:10.239Z INFO Starting Night Janitor {"step":"restart #4","restarts":4,"pid":355451}
+2026-12-19T14:43:23.912Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":13673,"restarts":4}
+2026-12-19T14:43:23.913Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":5}
+2026-12-19T14:43:53.951Z INFO Starting Night Janitor {"step":"restart #5","restarts":5,"pid":355451}
+2026-12-19T14:44:13.800Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":19849,"restarts":5}
+2026-12-19T14:44:13.801Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":6}
+2026-12-19T14:44:43.834Z INFO Starting Night Janitor {"step":"restart #6","restarts":6,"pid":355451}
+2026-12-19T14:45:01.254Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":17420,"restarts":6}
+2026-12-19T14:45:01.255Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":7}
+2026-12-19T14:45:31.290Z INFO Starting Night Janitor {"step":"restart #7","restarts":7,"pid":355451}
+2026-12-19T14:45:51.275Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":19985,"restarts":7}
+2026-12-19T14:45:51.290Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":8}
+2026-12-19T14:46:21.318Z INFO Starting Night Janitor {"step":"restart #8","restarts":8,"pid":355451}
+2026-12-19T14:46:42.855Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":21537,"restarts":8}
+2026-12-19T14:46:42.862Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":9}
+2026-12-19T14:47:12.894Z INFO Starting Night Janitor {"step":"restart #9","restarts":9,"pid":355451}
+2026-12-19T14:47:30.031Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":17137,"restarts":9}
+2026-12-19T14:47:30.032Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":10}
+2026-12-19T14:48:00.071Z INFO Starting Night Janitor {"step":"restart #10","restarts":10,"pid":355451}
+2026-12-19T14:48:20.209Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":20138,"restarts":10}
+2026-12-19T14:48:20.210Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":11}
+2026-12-19T14:48:50.238Z INFO Starting Night Janitor {"step":"restart #11","restarts":11,"pid":355451}
+2026-12-19T14:49:07.687Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":17449,"restarts":11}
+2026-12-19T14:49:07.688Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":12}
+2026-12-19T14:49:37.723Z INFO Starting Night Janitor {"step":"restart #12","restarts":12,"pid":355451}
+2026-12-19T14:49:55.559Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":17836,"restarts":12}
+2026-12-19T14:49:55.560Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":13}
+2026-12-19T14:50:25.596Z INFO Starting Night Janitor {"step":"restart #13","restarts":13,"pid":355451}
+2026-12-19T14:50:37.395Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11799,"restarts":13}
+2026-12-19T14:50:37.396Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":14}
+2026-12-19T14:51:07.437Z INFO Starting Night Janitor {"step":"restart #14","restarts":14,"pid":355451}
+2026-12-19T14:51:23.837Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":16400,"restarts":14}
+2026-12-19T14:51:23.840Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":15}
+2026-12-19T14:51:53.870Z INFO Starting Night Janitor {"step":"restart #15","restarts":15,"pid":355451}
+2026-12-19T14:52:05.331Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11461,"restarts":15}
+2026-12-19T14:52:05.332Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":16}
+2026-12-19T14:52:35.370Z INFO Starting Night Janitor {"step":"restart #16","restarts":16,"pid":355451}
+2026-12-19T14:52:49.158Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":13788,"restarts":16}
+2026-12-19T14:52:49.159Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":17}
+2026-12-19T14:53:19.187Z INFO Starting Night Janitor {"step":"restart #17","restarts":17,"pid":355451}
+2026-12-19T14:53:37.645Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":18458,"restarts":17}
+2026-12-19T14:53:37.651Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":18}
+2026-12-19T14:54:07.703Z INFO Starting Night Janitor {"step":"restart #18","restarts":18,"pid":355451}
+2026-12-19T14:54:24.001Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":16298,"restarts":18}
+2026-12-19T14:54:24.002Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":19}
+2026-12-19T14:54:54.034Z INFO Starting Night Janitor {"step":"restart #19","restarts":19,"pid":355451}
+2026-12-19T14:55:09.935Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":15901,"restarts":19}
+2026-12-19T14:55:09.936Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":20}
+2026-12-19T14:55:39.970Z INFO Starting Night Janitor {"step":"restart #20","restarts":20,"pid":355451}
+2026-12-19T14:56:10.640Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":30670,"restarts":20}
+2026-12-19T14:56:10.641Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":21}
+2026-12-19T14:56:40.694Z INFO Starting Night Janitor {"step":"restart #21","restarts":21,"pid":355451}
+2026-12-19T14:57:15.669Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":34975,"restarts":21}
+2026-12-19T14:57:15.670Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":22}
+2026-12-19T14:57:45.698Z INFO Starting Night Janitor {"step":"restart #22","restarts":22,"pid":355451}
+2026-12-19T14:58:09.605Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":23907,"restarts":22}
+2026-12-19T14:58:09.618Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":23}
+2026-12-19T14:58:39.779Z INFO Starting Night Janitor {"step":"restart #23","restarts":23,"pid":355451}
+2026-12-19T14:59:06.496Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":26717,"restarts":23}
+2026-12-19T14:59:06.497Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":24}
+2026-12-19T14:59:36.530Z INFO Starting Night Janitor {"step":"restart #24","restarts":24,"pid":355451}
+2026-12-19T14:59:50.337Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":13807,"restarts":24}
+2026-12-19T14:59:50.339Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":25}
+2026-12-19T15:00:20.374Z INFO Starting Night Janitor {"step":"restart #25","restarts":25,"pid":355451}
+2026-12-19T15:00:31.386Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11012,"restarts":25}
+2026-12-19T15:00:31.386Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":26}
+2026-12-19T15:01:01.414Z INFO Starting Night Janitor {"step":"restart #26","restarts":26,"pid":355451}
+2026-12-19T15:01:11.764Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10350,"restarts":26}
+2026-12-19T15:01:11.765Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":27}
+2026-12-19T15:01:41.798Z INFO Starting Night Janitor {"step":"restart #27","restarts":27,"pid":355451}
+2026-12-19T15:01:57.695Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":15897,"restarts":27}
+2026-12-19T15:01:57.697Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":28}
+2026-12-19T15:02:27.730Z INFO Starting Night Janitor {"step":"restart #28","restarts":28,"pid":355451}
+2026-12-19T15:02:36.999Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9269,"restarts":28}
+2026-12-19T15:02:37.000Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":29}
+2026-12-19T15:03:07.034Z INFO Starting Night Janitor {"step":"restart #29","restarts":29,"pid":355451}
+2026-12-19T15:03:17.034Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10000,"restarts":29}
+2026-12-19T15:03:17.035Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":30}
+2026-12-19T15:03:47.066Z INFO Starting Night Janitor {"step":"restart #30","restarts":30,"pid":355451}
+2026-12-19T15:03:59.122Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":12056,"restarts":30}
+2026-12-19T15:03:59.123Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":31}
+2026-12-19T15:04:29.150Z INFO Starting Night Janitor {"step":"restart #31","restarts":31,"pid":355451}
+2026-12-19T15:04:39.441Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10291,"restarts":31}
+2026-12-19T15:04:39.442Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":32}
+2026-12-19T15:05:09.492Z INFO Starting Night Janitor {"step":"restart #32","restarts":32,"pid":355451}
+2026-12-19T15:05:25.695Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":16203,"restarts":32}
+2026-12-19T15:05:25.696Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":33}
+2026-12-19T15:05:55.730Z INFO Starting Night Janitor {"step":"restart #33","restarts":33,"pid":355451}
+2026-12-19T15:06:05.081Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9351,"restarts":33}
+2026-12-19T15:06:05.082Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":34}
+2026-12-19T15:06:35.110Z INFO Starting Night Janitor {"step":"restart #34","restarts":34,"pid":355451}
+2026-12-19T15:06:45.431Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10321,"restarts":34}
+2026-12-19T15:06:45.432Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":35}
+2026-12-19T15:07:15.467Z INFO Starting Night Janitor {"step":"restart #35","restarts":35,"pid":355451}
+2026-12-19T15:07:24.393Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":8926,"restarts":35}
+2026-12-19T15:07:24.394Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":36}
+2026-12-19T15:07:54.426Z INFO Starting Night Janitor {"step":"restart #36","restarts":36,"pid":355451}
+2026-12-19T15:08:05.702Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11276,"restarts":36}
+2026-12-19T15:08:05.710Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":37}
+2026-12-19T15:08:35.742Z INFO Starting Night Janitor {"step":"restart #37","restarts":37,"pid":355451}
+2026-12-19T15:08:45.830Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10088,"restarts":37}
+2026-12-19T15:08:45.831Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":38}
+2026-12-19T15:09:15.862Z INFO Starting Night Janitor {"step":"restart #38","restarts":38,"pid":355451}
+2026-12-19T15:09:23.951Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":8089,"restarts":38}
+2026-12-19T15:09:23.952Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":39}
+2026-12-19T15:09:53.983Z INFO Starting Night Janitor {"step":"restart #39","restarts":39,"pid":355451}
+2026-12-19T15:10:04.233Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10250,"restarts":39}
+2026-12-19T15:10:04.234Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":40}
+2026-12-19T15:10:34.262Z INFO Starting Night Janitor {"step":"restart #40","restarts":40,"pid":355451}
+2026-12-19T15:10:43.129Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":8867,"restarts":40}
+2026-12-19T15:10:43.129Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":41}
+2026-12-19T15:11:13.162Z INFO Starting Night Janitor {"step":"restart #41","restarts":41,"pid":355451}
+2026-12-19T15:11:22.544Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9382,"restarts":41}
+2026-12-19T15:11:22.545Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":42}
+2026-12-19T15:11:52.578Z INFO Starting Night Janitor {"step":"restart #42","restarts":42,"pid":355451}
+2026-12-19T15:12:04.083Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11505,"restarts":42}
+2026-12-19T15:12:04.084Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":43}
+2026-12-19T15:12:34.114Z INFO Starting Night Janitor {"step":"restart #43","restarts":43,"pid":355451}
+2026-12-19T15:12:47.431Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":13317,"restarts":43}
+2026-12-19T15:12:47.432Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":44}
+2026-12-19T15:13:17.468Z INFO Starting Night Janitor {"step":"restart #44","restarts":44,"pid":355451}
+2026-12-19T15:13:28.882Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11414,"restarts":44}
+2026-12-19T15:13:28.883Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":45}
+2026-12-19T15:13:58.914Z INFO Starting Night Janitor {"step":"restart #45","restarts":45,"pid":355451}
+2026-12-19T15:14:07.635Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":8721,"restarts":45}
+2026-12-19T15:14:07.636Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":46}
+2026-12-19T15:14:37.670Z INFO Starting Night Janitor {"step":"restart #46","restarts":46,"pid":355451}
+2026-12-19T15:14:45.732Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":8062,"restarts":46}
+2026-12-19T15:14:45.733Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":47}
+2026-12-19T15:15:15.771Z INFO Starting Night Janitor {"step":"restart #47","restarts":47,"pid":355451}
+2026-12-19T15:15:27.170Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11399,"restarts":47}
+2026-12-19T15:15:27.171Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":48}
+2026-12-19T15:15:57.202Z INFO Starting Night Janitor {"step":"restart #48","restarts":48,"pid":355451}
+2026-12-19T15:16:10.119Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":12917,"restarts":48}
+2026-12-19T15:16:10.126Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":49}
+2026-12-19T15:16:40.158Z INFO Starting Night Janitor {"step":"restart #49","restarts":49,"pid":355451}
+2026-12-19T15:17:07.887Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":27729,"restarts":49}
+2026-12-19T15:17:07.888Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":50}
+2026-12-19T15:17:37.922Z INFO Starting Night Janitor {"step":"restart #50","restarts":50,"pid":355451}
+2026-12-19T15:18:08.399Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":30477,"restarts":50}
+2026-12-19T15:18:08.406Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":51}
+2026-12-19T15:18:38.456Z INFO Starting Night Janitor {"step":"restart #51","restarts":51,"pid":355451}
+2026-12-19T15:18:51.588Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":13132,"restarts":51}
+2026-12-19T15:18:51.590Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":52}
+2026-12-19T15:19:21.622Z INFO Starting Night Janitor {"step":"restart #52","restarts":52,"pid":355451}
+2026-12-19T15:19:32.824Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11202,"restarts":52}
+2026-12-19T15:19:32.824Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":53}
+2026-12-19T15:20:02.858Z INFO Starting Night Janitor {"step":"restart #53","restarts":53,"pid":355451}
+2026-12-19T15:20:14.066Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":11208,"restarts":53}
+2026-12-19T15:20:14.067Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":54}
+2026-12-19T15:20:44.102Z INFO Starting Night Janitor {"step":"restart #54","restarts":54,"pid":355451}
+2026-12-19T15:20:53.499Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9397,"restarts":54}
+2026-12-19T15:20:53.500Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":55}
+2026-12-19T15:21:23.534Z INFO Starting Night Janitor {"step":"restart #55","restarts":55,"pid":355451}
+2026-12-19T15:21:34.193Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10659,"restarts":55}
+2026-12-19T15:21:34.194Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":56}
+2026-12-19T15:22:04.226Z INFO Starting Night Janitor {"step":"restart #56","restarts":56,"pid":355451}
+2026-12-19T15:22:13.921Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9695,"restarts":56}
+2026-12-19T15:22:13.922Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":57}
+2026-12-19T15:22:43.954Z INFO Starting Night Janitor {"step":"restart #57","restarts":57,"pid":355451}
+2026-12-19T15:22:52.063Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":8109,"restarts":57}
+2026-12-19T15:22:52.064Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":58}
+2026-12-19T15:23:22.098Z INFO Starting Night Janitor {"step":"restart #58","restarts":58,"pid":355451}
+2026-12-19T15:23:31.971Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9873,"restarts":58}
+2026-12-19T15:23:31.972Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":59}
+2026-12-19T15:24:02.002Z INFO Starting Night Janitor {"step":"restart #59","restarts":59,"pid":355451}
+2026-12-19T15:24:10.607Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":8605,"restarts":59}
+2026-12-19T15:24:10.614Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":60}
+2026-12-19T15:24:40.642Z INFO Starting Night Janitor {"step":"restart #60","restarts":60,"pid":355451}
+2026-12-19T15:24:49.267Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":8625,"restarts":60}
+2026-12-19T15:24:49.274Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":61}
+2026-12-19T15:25:19.310Z INFO Starting Night Janitor {"step":"restart #61","restarts":61,"pid":355451}
+2026-12-19T15:25:30.239Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10929,"restarts":61}
+2026-12-19T15:25:30.246Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":62}
+2026-12-19T15:26:00.274Z INFO Starting Night Janitor {"step":"restart #62","restarts":62,"pid":355451}
+2026-12-19T15:26:10.443Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10169,"restarts":62}
+2026-12-19T15:26:10.444Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":63}
+2026-12-19T15:26:40.478Z INFO Starting Night Janitor {"step":"restart #63","restarts":63,"pid":355451}
+2026-12-19T15:26:51.155Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":10677,"restarts":63}
+2026-12-19T15:26:51.156Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":64}
+2026-12-19T15:27:21.202Z INFO Starting Night Janitor {"step":"restart #64","restarts":64,"pid":355451}
+2026-12-19T15:27:34.194Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":12992,"restarts":64}
+2026-12-19T15:27:34.195Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":65}
+2026-12-19T15:28:04.226Z INFO Starting Night Janitor {"step":"restart #65","restarts":65,"pid":355451}
+2026-12-19T15:28:14.135Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9909,"restarts":65}
+2026-12-19T15:28:14.136Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":66}
+2026-12-19T15:28:44.166Z INFO Starting Night Janitor {"step":"restart #66","restarts":66,"pid":355451}
+2026-12-19T15:28:53.496Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9330,"restarts":66}
+2026-12-19T15:28:53.496Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":67}
+2026-12-19T15:29:23.530Z INFO Starting Night Janitor {"step":"restart #67","restarts":67,"pid":355451}
+2026-12-19T15:29:32.768Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9238,"restarts":67}
+2026-12-19T15:29:32.768Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":68}
+2026-12-19T15:30:02.802Z INFO Starting Night Janitor {"step":"restart #68","restarts":68,"pid":355451}
+2026-12-19T15:30:12.118Z WARN Night Janitor exited unexpectedly {"exitCode":0,"signal":null,"durationMs":9316,"restarts":68}
+2026-12-19T15:30:12.133Z INFO Waiting before restart {"backoffMs":30000,"nextRestart":69}
