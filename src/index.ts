@@ -1,38 +1,24 @@
-import { PlannerFixerAgent } from "./agents/planner-fixer.js";
-import { TirionRunner } from "./agents/tirion-runner.js";
-import { VerifierAgent } from "./agents/verifier.js";
+import { createOrchestrator } from "./bootstrap.js";
 import { loadConfig } from "./config.js";
-import { CheckoutManager, GitHubClient } from "./github.js";
 import { createLogger } from "./logger.js";
-import { NightJanitorOrchestrator } from "./orchestrator.js";
-import { SonarQubeClient } from "./sonarqube.js";
 
 async function main(): Promise<void> {
-  const config = loadConfig();
+  let config: ReturnType<typeof loadConfig>;
+  try {
+    config = loadConfig();
+  } catch (error) {
+    console.error(`Configuration error: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+    return;
+  }
   const logger = createLogger({
     secretValues: [config.githubToken, config.sonarqubeToken, config.discordWebhookUrl],
   });
-  const sonarqube = new SonarQubeClient({
-    baseUrl: config.sonarqubeUrl,
-    token: config.sonarqubeToken,
-    projectKey: config.sonarqubeProjectKey,
-  });
-  const github = new GitHubClient({ owner: config.githubOwner, repo: config.githubRepo, token: config.githubToken });
-  const checkouts = new CheckoutManager({ repositoryUrl: github.repositoryUrl });
-  const tirion = new TirionRunner({ command: config.tirionCommand });
-  const planner = new PlannerFixerAgent({ tirion, checkouts, github, logger });
-  const verifier = new VerifierAgent({
-    github,
-    sonarqube,
-    logger,
-    pollIntervalMs: config.qualityGatePollSeconds * 1_000,
-    timeoutMs: config.qualityGateTimeoutMinutes * 60_000,
-  });
-  const orchestrator = new NightJanitorOrchestrator({ config, sonarqube, github, planner, verifier, logger });
 
   try {
+    const orchestrator = await createOrchestrator(config, logger);
     const result = await orchestrator.run();
-    logger.info("Night shift complete", { reportPath: result.reportPath, cycles: result.state.cycle });
+    logger.info("Night shift complete", { reportPath: result.reportPath, cycles: result.state.cycle, completed: result.completed });
   } catch (error) {
     logger.error("Night shift failed", { error });
     process.exitCode = 1;

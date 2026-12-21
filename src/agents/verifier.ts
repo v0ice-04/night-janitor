@@ -2,9 +2,12 @@ import type { GitHubClient, PullRequest } from "../github.js";
 import type { Logger } from "../logger.js";
 import type { QualityGateStatus, SonarQubeClient } from "../sonarqube.js";
 
+export type VerifierGitHubPort = Pick<GitHubClient, "countMergedSince" | "mergePullRequest" | "closeWithComment">;
+export type VerifierSonarPort = Pick<SonarQubeClient, "getPullRequestQualityGate">;
+
 export interface VerifierOptions {
-  readonly github: GitHubClient;
-  readonly sonarqube: SonarQubeClient;
+  readonly github: VerifierGitHubPort;
+  readonly sonarqube: VerifierSonarPort;
   readonly logger: Logger;
   readonly pollIntervalMs?: number;
   readonly timeoutMs?: number;

@@ -1,11 +1,10 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { CheckpointStore } from "./checkpoint.js";
 import type { AppConfig } from "./config.js";
-import type { PlannerFixerAgent } from "./agents/planner-fixer.js";
-import type { VerifierAgent } from "./agents/verifier.js";
-import type { GitHubClient } from "./github.js";
 import type { Logger } from "./logger.js";
-import { issueRanking, rankIssues } from "./ranking.js";
-import { join } from "node:path";
+import type { FixerPort, IssueSource, VerifierPort } from "./ports.js";
+import { MAX_FAILED_ATTEMPTS, issueRanking, rankIssues } from "./ranking.js";
 import {
   sendDiscordReport,
   writeMorningReportHtml,
@@ -14,43 +13,50 @@ import {
   type MorningReport,
   type ReportIssue,
 } from "./report.js";
-import type { SonarIssue, SonarQubeClient } from "./sonarqube.js";
+import type { SonarIssue } from "./sonarqube.js";
+
+export type RunStatus = "running" | "stopped" | "completed";
 
 export interface NightJanitorState {
   startedAt: string;
+  /** Missing in checkpoints written by older versions, which are treated as "running". */
+  status?: RunStatus;
   cycle: number;
   attempts: Record<string, number>;
   issues: Record<string, ReportIssue>;
   cycles: CycleReport[];
+  /** One entry per real crash (the previous process died without a clean shutdown). */
   recoveries: CrashRecoveryReport[];
   heartbeats: string[];
   crashes: number;
+  /** Every start after the first one, whether the earlier process crashed or was stopped cleanly. */
   restarts: number;
 }
 
 export interface OrchestratorOptions {
   readonly config: AppConfig;
-  readonly sonarqube: SonarQubeClient;
-  readonly github: GitHubClient;
-  readonly planner: PlannerFixerAgent;
-  readonly verifier: VerifierAgent;
+  readonly sonarqube: IssueSource;
+  readonly planner: FixerPort;
+  readonly verifier: VerifierPort;
   readonly logger: Logger;
   readonly checkpoint?: CheckpointStore<NightJanitorState>;
   readonly reportDirectory?: string;
   readonly now?: () => Date;
   readonly sleep?: (milliseconds: number) => Promise<void>;
+  readonly heartbeatMs?: number;
 }
 
 export interface OrchestratorRunResult {
   readonly state: NightJanitorState;
   readonly reportPath: string;
+  readonly completed: boolean;
 }
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function mutableCycle(cycle: CycleReport): {
+type MutableCycle = {
   number: number;
   startedAt: string;
   endedAt?: string;
@@ -59,8 +65,10 @@ function mutableCycle(cycle: CycleReport): {
   mergedPrs: number;
   recoveredFromCrash?: boolean;
   note?: string;
-} {
-  return cycle;
+};
+
+function mutableCycle(cycle: CycleReport): MutableCycle {
+  return cycle as MutableCycle;
 }
 
 export class NightJanitorOrchestrator {
@@ -72,8 +80,6 @@ export class NightJanitorOrchestrator {
   private stopping = false;
   private recoveryPending = false;
   private heartbeatInterval?: NodeJS.Timeout;
-  private lastHeartbeatAt = 0;
-  private runSummaryWritten = false;
 
   constructor(private readonly options: OrchestratorOptions) {
     this.checkpoint = options.checkpoint ?? new CheckpointStore<NightJanitorState>();
@@ -96,17 +102,45 @@ export class NightJanitorOrchestrator {
     this.options.logger.debug("Checkpoint saved", { cycle: this.state.cycle, savedAt: checkpoint.savedAt });
   }
 
+  private freshState(): NightJanitorState {
+    return {
+      startedAt: this.now().toISOString(),
+      status: "running",
+      cycle: 0,
+      attempts: {},
+      issues: {},
+      cycles: [],
+      recoveries: [],
+      heartbeats: [],
+      crashes: 0,
+      restarts: 0,
+    };
+  }
+
+  private deadlineOf(state: NightJanitorState): number {
+    return new Date(state.startedAt).getTime() + this.options.config.runHours * 60 * 60_000;
+  }
+
+  /**
+   * Start fresh when there is no checkpoint, or when the saved run already finished or ran past its window.
+   * Otherwise resume it, and count a crash only if the previous process never reached a clean shutdown.
+   */
   private resume(): NightJanitorState {
+    const { logger } = this.options;
     const checkpoint = this.checkpoint.resume();
     if (this.checkpoint.lastCorruption) {
-      this.options.logger.warn("Corrupt checkpoint quarantined; starting fresh", { reason: this.checkpoint.lastCorruption.message });
+      logger.warn("Corrupt checkpoint quarantined; starting fresh", { reason: this.checkpoint.lastCorruption.message });
     }
-    if (!checkpoint) {
-      return { startedAt: this.now().toISOString(), cycle: 0, attempts: {}, issues: {}, cycles: [], recoveries: [], heartbeats: [], crashes: 0, restarts: 0 };
+    if (!checkpoint) return this.freshState();
+
+    const state = checkpoint.state;
+    if (state.status === "completed" || this.now().getTime() >= this.deadlineOf(state)) {
+      const archived = this.checkpoint.archive(`stale-${state.startedAt}`);
+      logger.warn("Saved run is already finished or past its window; starting a fresh run", { archived, previousStartedAt: state.startedAt });
+      return this.freshState();
     }
 
     const recoveredAt = this.now().toISOString();
-    const state = checkpoint.state;
     for (const cycle of state.cycles) {
       if (cycle.status === "running") {
         const running = mutableCycle(cycle);
@@ -115,17 +149,28 @@ export class NightJanitorOrchestrator {
         running.note = "Interrupted before checkpoint recovery";
       }
     }
-    state.recoveries.push({
-      at: recoveredAt,
-      checkpointSavedAt: checkpoint.savedAt,
-      detail: `Resumed night shift at cycle ${state.cycle + 1} from the last atomic checkpoint`,
+
+    const crashed = (state.status ?? "running") === "running";
+    state.restarts += 1;
+    if (crashed) {
+      state.crashes += 1;
+      state.recoveries.push({
+        at: recoveredAt,
+        checkpointSavedAt: checkpoint.savedAt,
+        detail: `Resumed night shift at cycle ${state.cycle + 1} from the last atomic checkpoint`,
+      });
+      this.recoveryPending = true;
+    }
+    logger.info(crashed ? "Checkpoint resumed after a crash" : "Checkpoint resumed after a clean stop", {
+      savedAt: checkpoint.savedAt,
+      cycle: state.cycle,
+      crashed,
     });
-    this.recoveryPending = true;
-    this.options.logger.info("Checkpoint resumed", { savedAt: checkpoint.savedAt, cycle: state.cycle });
     return state;
   }
 
   private baseIssue(issue: SonarIssue, attempts: number): ReportIssue {
+    const effortMinutes = issueRanking(issue).effortMinutes;
     return {
       key: issue.key,
       rule: issue.rule,
@@ -133,8 +178,17 @@ export class NightJanitorOrchestrator {
       severity: issue.severity ?? "UNKNOWN",
       status: "observed",
       attempts,
-      ...(issueRanking(issue).effortMinutes === undefined ? {} : { effortMinutes: issueRanking(issue).effortMinutes }),
+      ...(effortMinutes === undefined ? {} : { effortMinutes }),
     };
+  }
+
+  /** Prefer issues that were tried least, so one stubborn issue cannot starve the others. */
+  private pickIssue(ranked: readonly SonarIssue[]): SonarIssue | undefined {
+    const state = this.state!;
+    const candidates = ranked.filter((candidate) => state.issues[candidate.key]?.status !== "merged");
+    return candidates
+      .map((issue, index) => ({ issue, index, attempts: state.attempts[issue.key] ?? 0 }))
+      .sort((left, right) => left.attempts - right.attempts || left.index - right.index)[0]?.issue;
   }
 
   private async processIssue(issue: SonarIssue): Promise<boolean> {
@@ -208,11 +262,11 @@ export class NightJanitorOrchestrator {
   private startHeartbeat(): void {
     if (this.heartbeatInterval) return;
     this.heartbeatInterval = setInterval(() => {
-      const now = this.now().toISOString();
-      this.state!.heartbeats.push(now);
-      this.lastHeartbeatAt = this.now().getTime();
+      const state = this.state!;
+      state.heartbeats.push(this.now().toISOString());
+      this.options.logger.debug("Heartbeat", { heartbeat: state.heartbeats.length, cycle: state.cycle });
       this.saveCheckpoint();
-    }, 60_000);
+    }, this.options.heartbeatMs ?? 60_000);
     this.heartbeatInterval.unref?.();
   }
 
@@ -223,60 +277,46 @@ export class NightJanitorOrchestrator {
     }
   }
 
-  private async writeRunSummary(finishedAt: string): Promise<void> {
-    if (this.runSummaryWritten) return;
-    this.runSummaryWritten = true;
-    
+  /** Every number comes from the saved state, which is built from the same events the log records. */
+  private async writeRunSummary(finishedAt: string, completed: boolean): Promise<string> {
     const state = this.state!;
-    const startedAt = new Date(state.startedAt);
-    const finishedAtDate = new Date(finishedAt);
-    const totalDurationMs = finishedAtDate.getTime() - startedAt.getTime();
-    
-    const issuesFixed = Object.values(state.issues).filter(i => i.status === "merged").length;
-    const issuesSkipped = Object.values(state.issues).filter(i => i.status === "needs_attention").length;
-    const issuesFailed = 0; // No 'failed' status in ReportIssueStatus; failures become 'needs_attention'
-    
+    const issues = Object.values(state.issues);
+    const unresolved = issues.filter((issue) => issue.status === "needs_attention");
+    const issuesSkipped = unresolved.filter((issue) => issue.attempts >= MAX_FAILED_ATTEMPTS).length;
     const summary = {
       startedAt: state.startedAt,
       finishedAt,
-      totalDurationMs,
+      totalDurationMs: new Date(finishedAt).getTime() - new Date(state.startedAt).getTime(),
+      completed,
+      dryRun: this.options.config.dryRun,
       cycles: state.cycle,
-      issuesFixed,
+      issuesFixed: issues.filter((issue) => issue.status === "merged").length,
       issuesSkipped,
-      issuesFailed,
+      issuesFailed: unresolved.length - issuesSkipped,
       crashes: state.crashes,
       restarts: state.restarts,
       heartbeats: state.heartbeats.length,
     };
-    
-    const { writeFile, mkdir } = await import("node:fs/promises");
-    const { dirname } = await import("node:path");
-    const summaryPath = join(this.options.reportDirectory ?? "runs", `run-summary-${startedAt.toISOString().replace(/[:.]/g, "-")}.json`);
-    await mkdir(dirname(summaryPath), { recursive: true });
+    const directory = this.options.reportDirectory ?? "runs";
+    const summaryPath = join(directory, `run-summary-${state.startedAt.replace(/[:.]/g, "-")}.json`);
+    await mkdir(directory, { recursive: true });
     await writeFile(summaryPath, JSON.stringify(summary, null, 2), "utf8");
-    
     this.options.logger.info("Run summary written", { summaryPath, ...summary });
+    return summaryPath;
   }
 
   async run(): Promise<OrchestratorRunResult> {
     this.state = this.resume();
-    // Set startedAt on fresh start only if no checkpoint was loaded (i.e., first run)
-    // The resume() method returns fresh state only when no checkpoint exists
-    // If a checkpoint was loaded, startedAt is already set
-    
-    // Track restarts if this is a recovery
-    if (this.recoveryPending) {
-      this.state.restarts += 1;
-      this.state.crashes += 1;
-    }
-    
+    const state = this.state;
+    state.status = "running";
     this.saveCheckpoint();
     this.startHeartbeat();
-    
+
     const signalHandlers = new Map<NodeJS.Signals, () => void>();
     for (const signal of ["SIGINT", "SIGTERM"] as const) {
       const handler = () => {
         this.stopping = true;
+        state.status = "stopped";
         this.abort.abort(signal);
         this.saveCheckpoint();
         this.options.logger.warn("Shutdown requested; checkpoint saved", { signal });
@@ -285,74 +325,85 @@ export class NightJanitorOrchestrator {
       process.once(signal, handler);
     }
 
+    let reachedEnd = false;
     try {
-      const shiftStart = new Date(this.state.startedAt).getTime();
-      const deadline = shiftStart + this.options.config.runHours * 60 * 60_000;
-      // Check deadline before starting a new cycle
-      if (this.now().getTime() >= deadline) {
-        this.options.logger.info("Deadline already reached; no cycles will run");
-      } else {
-        while (!this.stopping && this.now().getTime() < deadline) {
-          const cycleNumber = this.state.cycle + 1;
-          this.state.cycle = cycleNumber;
-          const cycle: ReturnType<typeof mutableCycle> = {
-            number: cycleNumber,
-            startedAt: this.now().toISOString(),
-            status: "running",
-            issuesFound: 0,
-            mergedPrs: 0,
-            recoveredFromCrash: this.recoveryPending,
-          };
-          this.recoveryPending = false;
-          this.state.cycles.push(cycle);
-          this.saveCheckpoint();
+      const { config } = this.options;
+      const deadline = this.deadlineOf(state);
+      while (!this.stopping && this.now().getTime() < deadline) {
+        const cycleNumber = state.cycle + 1;
+        state.cycle = cycleNumber;
+        const cycle: MutableCycle = {
+          number: cycleNumber,
+          startedAt: this.now().toISOString(),
+          status: "running",
+          issuesFound: 0,
+          mergedPrs: 0,
+          recoveredFromCrash: this.recoveryPending,
+        };
+        this.recoveryPending = false;
+        state.cycles.push(cycle);
+        this.saveCheckpoint();
 
-            try {
-              const openIssues = await this.options.sonarqube.fetchOpenIssues();
-              const ranked = rankIssues(openIssues, this.state.attempts);
-              cycle.issuesFound = ranked.length;
-              if (this.options.config.dryRun) {
-                for (const issue of ranked) {
-                  this.state.issues[issue.key] = this.baseIssue(issue, this.state.attempts[issue.key] ?? 0);
-                }
-              } else {
-                const issue = ranked.find((candidate) => this.state!.issues[candidate.key]?.status !== "merged");
-                if (issue) cycle.mergedPrs += await this.processIssue(issue) ? 1 : 0;
-                else cycle.note = "No eligible unresolved issues";
-              }
-              cycle.status = this.stopping ? "interrupted" : this.options.config.dryRun ? "dry_run" : "completed";
-            } catch (error) {
-              cycle.status = "failed";
-              cycle.note = errorMessage(error);
-              this.options.logger.error("Cycle failed", { cycle: cycleNumber, reason: cycle.note });
+        let idle = false;
+        try {
+          const openIssues = await this.options.sonarqube.fetchOpenIssues();
+          const ranked = rankIssues(openIssues, state.attempts);
+          cycle.issuesFound = ranked.length;
+          if (config.dryRun) {
+            for (const issue of ranked) state.issues[issue.key] = this.baseIssue(issue, state.attempts[issue.key] ?? 0);
+          } else {
+            const issue = this.pickIssue(ranked);
+            if (issue) {
+              cycle.mergedPrs += await this.processIssue(issue) ? 1 : 0;
+            } else {
+              cycle.note = "No eligible unresolved issues";
+              idle = true;
             }
-            cycle.endedAt = this.now().toISOString();
-            this.saveCheckpoint();
-            if (this.stopping || this.now().getTime() >= deadline) break;
-            if (this.options.config.dryRun) break;
-            await this.sleep(this.options.config.cycleMinutes * 60_000);
           }
+          cycle.status = this.stopping ? "interrupted" : config.dryRun ? "dry_run" : "completed";
+        } catch (error) {
+          cycle.status = "failed";
+          cycle.note = errorMessage(error);
+          this.options.logger.error("Cycle failed", { cycle: cycleNumber, reason: cycle.note });
         }
+        cycle.endedAt = this.now().toISOString();
+        this.saveCheckpoint();
+        if (this.stopping || this.now().getTime() >= deadline) break;
+        if (config.dryRun) break;
+        if (idle && config.exitWhenIdle) break;
+        await this.sleep(config.cycleMinutes * 60_000);
+      }
+      reachedEnd = !this.stopping;
     } finally {
       this.stopHeartbeat();
       for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler);
-      const running = this.state.cycles.find((cycle) => cycle.status === "running");
+      const running = state.cycles.find((cycle) => cycle.status === "running");
       if (running) {
         const cycle = mutableCycle(running);
         cycle.status = "interrupted";
         cycle.endedAt = this.now().toISOString();
       }
+      state.status = reachedEnd ? "completed" : "stopped";
       this.saveCheckpoint();
     }
 
     const finishedAt = this.now().toISOString();
-    await this.writeRunSummary(finishedAt);
+    await this.writeRunSummary(finishedAt, reachedEnd);
     const report = this.report(finishedAt);
     const reportPath = await writeMorningReportHtml(report, { directory: this.options.reportDirectory });
     if (this.options.config.discordWebhookUrl) {
-      await sendDiscordReport(this.options.config.discordWebhookUrl, reportPath, report);
+      try {
+        await sendDiscordReport(this.options.config.discordWebhookUrl, reportPath, report);
+      } catch (error) {
+        this.options.logger.warn("Discord report could not be sent", { reason: errorMessage(error) });
+      }
     }
     this.options.logger.info("Morning report written", { reportPath });
-    return { state: this.state, reportPath };
+    // A finished run is archived, so the next start is a fresh run and never replays this one.
+    if (reachedEnd) {
+      const archived = this.checkpoint.archive(`completed-${state.startedAt}`);
+      this.options.logger.info("Run complete; checkpoint archived", { archived });
+    }
+    return { state, reportPath, completed: reachedEnd };
   }
 }

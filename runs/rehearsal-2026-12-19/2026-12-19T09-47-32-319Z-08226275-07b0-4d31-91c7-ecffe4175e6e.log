@@ -1,0 +1,16 @@
+2026-12-19T09:47:32.332Z INFO Checkpoint resumed {"savedAt":"2026-12-19T08:29:20.647Z","cycle":1}
+2026-12-19T09:47:32.378Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-19T09:47:32.337Z"}
+2026-12-19T09:47:32.391Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:47:32.382Z"}
+2026-12-19T09:47:33.301Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:47:33.292Z"}
+2026-12-19T09:47:34.784Z ERROR Issue processing failed {"issueKey":"AaKNYCl6dFLeNZfjAKLp","attempt":1,"reason":"Command failed: git clone --single-branch --branch main https://github.com/v0ice-04/devmoji.git /home/aryan/night-janitor/checkouts/AaKNYCl6dFLeNZfjAKLp\nCloning into '/home/aryan/night-janitor/checkouts/AaKNYCl6dFLeNZfjAKLp'...\nfatal: Remote branch main not found in upstream origin\n"}
+2026-12-19T09:47:34.805Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:47:34.784Z"}
+2026-12-19T09:47:34.818Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:47:34.805Z"}
+2026-12-19T09:48:32.442Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:48:32.406Z"}
+2026-12-19T09:49:32.504Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:49:32.466Z"}
+2026-12-19T09:50:32.714Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:50:32.527Z"}
+2026-12-19T09:51:32.645Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:51:32.593Z"}
+2026-12-19T09:52:32.698Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:52:32.662Z"}
+2026-12-19T09:53:32.765Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:53:32.731Z"}
+2026-12-19T09:54:32.822Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:54:32.790Z"}
+2026-12-19T09:55:32.887Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:55:32.852Z"}
+2026-12-19T09:56:01.262Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-19T09:56:01.242Z"}

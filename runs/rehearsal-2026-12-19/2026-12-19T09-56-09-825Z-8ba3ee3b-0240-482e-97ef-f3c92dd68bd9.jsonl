@@ -1,0 +1,4 @@
+{"timestamp":"2026-12-19T09:56:09.829Z","level":"info","message":"Supervisor starting night shift","context":{"runHours":6,"deadline":"2026-12-19T15:56:09.828Z","command":"/usr/bin/node","args":["./dist/index.js"]}}
+{"timestamp":"2026-12-19T09:56:09.848Z","level":"info","message":"Starting Night Janitor","context":{"step":"initial start","restarts":0,"pid":272537}}
+{"timestamp":"2026-12-19T13:26:41.396Z","level":"info","message":"Supervisor aborted, saving final checkpoint","context":{"signal":"SIGINT"}}
+{"timestamp":"2026-12-19T13:26:41.407Z","level":"info","message":"Supervisor finished","context":{"totalDurationMs":12631579,"restarts":0,"exitCode":null,"signal":"SIGINT"}}

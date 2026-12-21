@@ -27,6 +27,8 @@ export interface TirionRunResult {
 
 export interface TirionRunnerOptions {
   readonly command?: string;
+  /** Host variable names Tirion's sandbox may see, for example a model API key. Nothing else is inherited. */
+  readonly passthroughEnv?: readonly string[];
   readonly runner?: CommandSubagentRunner;
   readonly sandboxFactory?: (root: string) => Sandbox;
 }
@@ -93,7 +95,9 @@ export class TirionRunner {
   constructor(options: TirionRunnerOptions = {}) {
     this.command = options.command ?? "tirion";
     this.runner = options.runner ?? new CommandSubagentRunner({ defaultTimeoutMs: TIRION_TIMEOUT_SECONDS * 1_000 });
-    this.sandboxFactory = options.sandboxFactory ?? ((root) => createSandbox({ mode: "local", root }));
+    const secretEnv = [...(options.passthroughEnv ?? [])];
+    this.sandboxFactory = options.sandboxFactory
+      ?? ((root) => createSandbox({ mode: "local", root, ...(secretEnv.length > 0 ? { secretEnv } : {}) }));
   }
 
   async run(input: TirionRunInput): Promise<TirionRunResult> {

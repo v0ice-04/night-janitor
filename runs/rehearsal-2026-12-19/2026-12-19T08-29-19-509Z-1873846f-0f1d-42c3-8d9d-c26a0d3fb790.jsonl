@@ -1,0 +1,7 @@
+{"timestamp":"2026-12-19T08:29:19.541Z","level":"debug","message":"Checkpoint saved","context":{"cycle":0,"savedAt":"2026-12-19T08:29:19.520Z"}}
+{"timestamp":"2026-12-19T08:29:19.569Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-19T08:29:19.551Z"}}
+{"timestamp":"2026-12-19T08:29:20.646Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-19T08:29:20.624Z"}}
+{"timestamp":"2026-12-19T08:29:20.670Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-19T08:29:20.647Z"}}
+{"timestamp":"2026-12-19T08:29:20.684Z","level":"info","message":"Run summary written","context":{"summaryPath":"runs/run-summary-2026-12-19T08-29-19-519Z.json","startedAt":"2026-12-19T08:29:19.519Z","finishedAt":"2026-12-19T08:29:20.670Z","totalDurationMs":1151,"cycles":1,"issuesFixed":0,"issuesSkipped":0,"issuesFailed":0,"crashes":0,"restarts":0,"heartbeats":0}}
+{"timestamp":"2026-12-19T08:29:20.694Z","level":"info","message":"Morning report written","context":{"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-19.html"}}
+{"timestamp":"2026-12-19T08:29:20.695Z","level":"info","message":"Night shift complete","context":{"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-19.html","cycles":1}}

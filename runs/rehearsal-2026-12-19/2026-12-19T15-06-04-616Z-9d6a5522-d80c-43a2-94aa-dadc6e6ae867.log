@@ -1,0 +1,7 @@
+2026-12-19T15:06:04.639Z INFO Checkpoint resumed {"savedAt":"2026-12-19T15:05:25.406Z","cycle":10}
+2026-12-19T15:06:04.675Z DEBUG Checkpoint saved {"cycle":10,"savedAt":"2026-12-19T15:06:04.644Z"}
+2026-12-19T15:06:04.677Z INFO Deadline already reached; no cycles will run
+2026-12-19T15:06:04.692Z DEBUG Checkpoint saved {"cycle":10,"savedAt":"2026-12-19T15:06:04.678Z"}
+2026-12-19T15:06:04.726Z INFO Run summary written {"summaryPath":"runs/run-summary-2026-12-19T08-29-19-519Z.json","startedAt":"2026-12-19T08:29:19.519Z","finishedAt":"2026-12-19T15:06:04.693Z","totalDurationMs":23805174,"cycles":10,"issuesFixed":0,"issuesSkipped":3,"issuesFailed":0,"crashes":36,"restarts":36,"heartbeats":293}
+2026-12-19T15:06:04.776Z INFO Morning report written {"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-19.html"}
+2026-12-19T15:06:04.776Z INFO Night shift complete {"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-19.html","cycles":10}

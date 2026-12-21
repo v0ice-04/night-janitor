@@ -1,0 +1,4 @@
+2026-12-19T09:47:22.169Z INFO Supervisor starting night shift {"runHours":6,"deadline":"2026-12-19T15:47:22.168Z","command":"/usr/bin/node","args":["./dist/index.js"]}
+2026-12-19T09:47:22.174Z INFO Starting Night Janitor {"step":"initial start","restarts":0,"pid":268447}
+2026-12-19T09:56:01.467Z INFO Supervisor aborted, saving final checkpoint {"signal":"SIGINT"}
+2026-12-19T09:56:01.486Z INFO Supervisor finished {"totalDurationMs":519318,"restarts":0,"exitCode":null,"signal":"SIGINT"}
