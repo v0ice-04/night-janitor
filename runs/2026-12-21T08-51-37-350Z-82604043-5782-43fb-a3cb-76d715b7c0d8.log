@@ -1,0 +1,52 @@
+2026-12-21T08:51:38.443Z INFO Target repository {"repository":"v0ice-04/devmoji","baseBranch":"master","dryRun":false}
+2026-12-21T08:51:38.462Z DEBUG Checkpoint saved {"cycle":0,"savedAt":"2026-12-21T08:51:38.454Z"}
+2026-12-21T08:51:38.466Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:51:38.463Z"}
+2026-12-21T08:51:38.868Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:51:38.854Z"}
+2026-12-21T08:52:38.464Z DEBUG Heartbeat {"heartbeat":1,"cycle":1}
+2026-12-21T08:52:38.499Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:52:38.465Z"}
+2026-12-21T08:52:39.261Z INFO Starting Tirion fix {"issueKey":"AaKNYCl6dFLeNZfjAKLp","rule":"typescript:S7773","attempt":1,"branch":"janitor/aaknycl6dflenzfjaklp-a1"}
+2026-12-21T08:52:42.427Z WARN Fix attempt failed {"issueKey":"AaKNYCl6dFLeNZfjAKLp","attempt":1,"reason":"warning: ~/night-janitor/checkouts/AaKNYCl6dFLeNZfjAKLp is registered as new workspace 69fdab77d11fc4d2e47ee6b0b2bd4903: the directory there replaced the one workspace 9191d2e9486bfdacceec8b207195fa74 was recorded for, and nothing shows it is the same checkout. 9191d2e9486bfdacceec8b207195fa74 keeps its sessions; to continue it here instead, run `tirion workspaces relink 9191d2e9486bfdacceec8b207195fa74 ~/night-janitor/checkouts/AaKNYCl6dFLeNZfjAKLp --allow-cross-volume`, workspace 69fdab77d11fc4d2e47ee6b0b2bd4903, path ~/night-janitor/checkouts/AaKNYCl6dFLeNZfjAKLp\nwarning: Custom provider profile \"nvidia-nemotron\" bypasses the URL allow-list; verify base_url=https://integrate.api.nvidia.com is trusted before credentials are sent to it. (provider_profiles.nvidia-nemotron)\ntirion: session sess_653c15a7ebdad54d\ntirion: failed after 0s, no tool calls, nvidia/nemotron-3-ultra-550b-a55b, session sess_653c15a7ebdad54d\nerror: provider request failed: 400 Bad Request: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9': DEGRADED function cannot be invoked\"}\n  next: retry it in the session with `tirion --resume sess_653c15a7ebdad54d`\n"}
+2026-12-21T08:52:42.435Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:52:42.428Z"}
+2026-12-21T08:52:42.441Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:52:42.436Z"}
+2026-12-21T08:53:38.464Z DEBUG Heartbeat {"heartbeat":2,"cycle":1}
+2026-12-21T08:53:38.479Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:53:38.465Z"}
+2026-12-21T08:54:38.464Z DEBUG Heartbeat {"heartbeat":3,"cycle":1}
+2026-12-21T08:54:38.478Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:54:38.464Z"}
+2026-12-21T08:55:38.465Z DEBUG Heartbeat {"heartbeat":4,"cycle":1}
+2026-12-21T08:55:38.482Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:55:38.475Z"}
+2026-12-21T08:56:38.466Z DEBUG Heartbeat {"heartbeat":5,"cycle":1}
+2026-12-21T08:56:38.479Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:56:38.466Z"}
+2026-12-21T08:57:38.466Z DEBUG Heartbeat {"heartbeat":6,"cycle":1}
+2026-12-21T08:57:38.472Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:57:38.467Z"}
+2026-12-21T08:58:38.466Z DEBUG Heartbeat {"heartbeat":7,"cycle":1}
+2026-12-21T08:58:38.574Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:58:38.466Z"}
+2026-12-21T08:59:38.466Z DEBUG Heartbeat {"heartbeat":8,"cycle":1}
+2026-12-21T08:59:38.471Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T08:59:38.466Z"}
+2026-12-21T09:00:38.466Z DEBUG Heartbeat {"heartbeat":9,"cycle":1}
+2026-12-21T09:00:38.471Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:00:38.466Z"}
+2026-12-21T09:01:38.466Z DEBUG Heartbeat {"heartbeat":10,"cycle":1}
+2026-12-21T09:01:38.472Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:01:38.467Z"}
+2026-12-21T09:02:38.466Z DEBUG Heartbeat {"heartbeat":11,"cycle":1}
+2026-12-21T09:02:38.481Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:02:38.476Z"}
+2026-12-21T09:02:42.456Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:02:42.447Z"}
+2026-12-21T09:02:42.974Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:02:42.969Z"}
+2026-12-21T09:03:38.467Z DEBUG Heartbeat {"heartbeat":12,"cycle":2}
+2026-12-21T09:03:38.473Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:03:38.467Z"}
+2026-12-21T09:04:10.676Z INFO Starting Tirion fix {"issueKey":"AaKNYCkrdFLeNZfjAKLl","rule":"typescript:S2201","attempt":1,"branch":"janitor/aaknyckrdflenzfjakll-a1"}
+2026-12-21T09:04:15.103Z WARN Fix attempt failed {"issueKey":"AaKNYCkrdFLeNZfjAKLl","attempt":1,"reason":"warning: ~/night-janitor/checkouts/AaKNYCkrdFLeNZfjAKLl is registered as new workspace 88489ed286d26181d183ddd19d9f8cc1: the directory there replaced the one workspace 77d98753209f6d56c6938ca0f7d6bb55 was recorded for, and nothing shows it is the same checkout. 77d98753209f6d56c6938ca0f7d6bb55 keeps its sessions; to continue it here instead, run `tirion workspaces relink 77d98753209f6d56c6938ca0f7d6bb55 ~/night-janitor/checkouts/AaKNYCkrdFLeNZfjAKLl --allow-cross-volume`, workspace 88489ed286d26181d183ddd19d9f8cc1, path ~/night-janitor/checkouts/AaKNYCkrdFLeNZfjAKLl\nwarning: Custom provider profile \"nvidia-nemotron\" bypasses the URL allow-list; verify base_url=https://integrate.api.nvidia.com is trusted before credentials are sent to it. (provider_profiles.nvidia-nemotron)\ntirion: session sess_ad6e15cf26d3e804\ntirion: failed after 1s, no tool calls, nvidia/nemotron-3-ultra-550b-a55b, session sess_ad6e15cf26d3e804\nerror: provider request failed: 400 Bad Request: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9': DEGRADED function cannot be invoked\"}\n  next: retry it in the session with `tirion --resume sess_ad6e15cf26d3e804`\n"}
+2026-12-21T09:04:15.125Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:04:15.103Z"}
+2026-12-21T09:04:15.140Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:04:15.126Z"}
+2026-12-21T09:04:38.467Z DEBUG Heartbeat {"heartbeat":13,"cycle":2}
+2026-12-21T09:04:38.497Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:04:38.468Z"}
+2026-12-21T09:05:38.468Z DEBUG Heartbeat {"heartbeat":14,"cycle":2}
+2026-12-21T09:05:38.475Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:05:38.469Z"}
+2026-12-21T09:06:38.528Z DEBUG Heartbeat {"heartbeat":15,"cycle":2}
+2026-12-21T09:06:38.545Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:06:38.539Z"}
+2026-12-21T09:07:38.532Z DEBUG Heartbeat {"heartbeat":16,"cycle":2}
+2026-12-21T09:07:38.541Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:07:38.534Z"}
+2026-12-21T09:08:33.006Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:08:32.995Z"}
+2026-12-21T09:08:33.007Z WARN Shutdown requested; checkpoint saved {"signal":"SIGINT"}
+2026-12-21T09:08:33.016Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:08:33.008Z"}
+2026-12-21T09:08:33.024Z INFO Run summary written {"summaryPath":"runs/run-summary-2026-12-21T08-51-38-454Z.json","startedAt":"2026-12-21T08:51:38.454Z","finishedAt":"2026-12-21T09:08:33.016Z","totalDurationMs":1014562,"completed":false,"dryRun":false,"cycles":2,"issuesFixed":0,"issuesSkipped":0,"issuesFailed":2,"crashes":0,"restarts":0,"heartbeats":16}
+2026-12-21T09:08:33.045Z INFO Morning report written {"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-21.html"}
+2026-12-21T09:08:33.045Z INFO Night shift complete {"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-21.html","cycles":2,"completed":false}

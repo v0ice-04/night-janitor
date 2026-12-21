@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Night Shift Handover · 2026-12-21</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#121a2d; --line:#273451; --text:#e5edf9; --muted:#98a7bf; --accent:#a5b4fc; --green:#6ee7b7; --rose:#fda4af; }
+    * { box-sizing:border-box; } body { margin:0; background:radial-gradient(circle at top right,#1e2747 0,var(--bg) 38%); color:var(--text); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(1120px,calc(100% - 32px)); margin:0 auto; padding:48px 0 64px; } header { border-bottom:1px solid var(--line); padding-bottom:28px; }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; } h1 { font-size:clamp(32px,6vw,58px); line-height:1.05; margin:10px 0 16px; }
+    h2 { margin:0 0 16px; font-size:21px; } code { overflow-wrap:anywhere; color:#c4b5fd; } a { color:#93c5fd; } a:hover { color:#dbeafe; }
+    .badge,.pill { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800; letter-spacing:.08em; }
+    .badge { color:var(--green); border-color:#3b7666; background:#12372f; } .handover { max-width:800px; color:#c6d2e5; font-size:17px; }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px; } .metric,.panel { background:color-mix(in srgb,var(--panel) 94%,transparent); border:1px solid var(--line); border-radius:16px; }
+    .metric { padding:18px; } .metric strong { display:block; font-size:30px; } .metric span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+    .dashboard-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; } .panel { padding:22px; margin-top:16px; } .dashboard-grid .panel { margin-top:0; }
+    .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; } .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+    .tab { border:1px solid var(--line); border-radius:9px; background:transparent; color:var(--muted); padding:8px 12px; cursor:pointer; } .tab[aria-selected="true"] { background:#29365a; color:white; border-color:#64748b; }
+    #issue-search { min-width:min(100%,280px); background:#0b1222; color:var(--text); border:1px solid var(--line); border-radius:9px; padding:9px 12px; } #visible-count { color:var(--muted); font-size:13px; }
+    #issue-list { display:grid; gap:10px; margin-top:18px; } .issue-card { border:1px solid var(--line); border-radius:12px; background:#0d1527; overflow:hidden; } .issue-card[hidden] { display:none; }
+    .issue-card summary { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:12px; padding:15px 17px; cursor:pointer; list-style:none; } .issue-card summary::-webkit-details-marker { display:none; }
+    .issue-card[open] .chevron { transform:rotate(180deg); } .issue-key { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; } .chevron { color:var(--muted); transition:transform .18s; }
+    .pill.merged { color:var(--green); } .pill.needs_attention,.pill.skipped { color:var(--rose); } .pill.fixed,.pill.observed { color:#93c5fd; }
+    .issue-body { padding:0 17px 17px; } dl { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0; } dl div { min-width:0; } dt { color:var(--muted); font-size:12px; } dd { margin:3px 0 0; }
+    .reason { border-left:3px solid var(--rose); background:#281827; padding:10px 12px; overflow-wrap:anywhere; } .empty { color:var(--muted); padding:20px 0; }
+    .checklist { display:grid; gap:10px; } .check-item { display:flex; align-items:flex-start; gap:10px; border:1px solid var(--line); border-radius:10px; padding:11px; cursor:pointer; } .check-item:has(input:checked) { opacity:.62; text-decoration:line-through; } input { accent-color:var(--accent); margin-top:4px; }
+    svg { width:100%; height:auto; } .bar-label,.bar-value { fill:var(--text); font:12px system-ui; } .bar-track { fill:#202b45; } .bar-value { font-weight:800; }
+    .timeline { list-style:none; margin:0; padding:0; } .timeline-event { display:grid; grid-template-columns:190px 1fr; gap:18px; position:relative; padding:0 0 22px; } .timeline-event time { color:var(--muted); font:12px ui-monospace,monospace; }
+    .timeline-event div { border-left:3px solid #64748b; padding-left:15px; } .timeline-event.recovery div { border-color:var(--rose); } .timeline-event p { color:var(--muted); margin:4px 0 0; } footer { color:var(--muted); margin-top:28px; font-size:12px; }
+    @media (max-width:760px) { .metrics { grid-template-columns:1fr 1fr; } .dashboard-grid { grid-template-columns:1fr; } dl { grid-template-columns:1fr; } .timeline-event { grid-template-columns:1fr; gap:5px; } .issue-card summary { grid-template-columns:1fr auto; } .chevron { display:none; } }
+  </style>
+</head>
+<body data-report-date="2026-12-21">
+<main>
+  <header>
+    <div class="eyebrow">Night Janitor · 2026-12-21</div>
+    <h1>Night Shift Handover</h1>
+    <span class="badge" id="run-status">CLEAN SWEEP</span>
+    <p class="handover">The janitor merged 9 PRs and reclaimed about 18 minutes. The bugs never saw the mop coming.</p>
+    <div class="metrics" aria-label="Run statistics">
+      <div class="metric"><strong>9</strong><span>Cycles</span></div>
+      <div class="metric"><strong>9</strong><span>Merged PRs</span></div>
+      <div class="metric"><strong>18</strong><span>Est. minutes saved</span></div>
+      <div class="metric"><strong>0</strong><span>Crash recoveries</span></div>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="issues-heading">
+    <h2 id="issues-heading">Issue Handover</h2>
+    <div class="controls">
+      <div class="tabs" role="tablist" aria-label="Filter issue outcomes">
+        <button class="tab" role="tab" aria-selected="true" data-filter="all" aria-controls="issue-list">All</button>
+        <button class="tab" role="tab" aria-selected="false" data-filter="merged" aria-controls="issue-list">Fixed &amp; Merged</button>
+        <button class="tab" role="tab" aria-selected="false" data-filter="attention" aria-controls="issue-list">Needs Attention</button>
+      </div>
+      <label><span class="eyebrow">Live search </span><input id="issue-search" type="search" placeholder="Issue key, rule, component…" autocomplete="off"></label>
+      <span id="visible-count" aria-live="polite"></span>
+    </div>
+    <div id="issue-list"><details class="issue-card" data-outcome="merged" data-search="aakx7g5hfassvwsfzp2r javascript:s6959 v0ice-04_validator.js:src/lib/istaxid.js">
+  <summary><span class="issue-key">AaKX7g5hFasSVWSFzp2r</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S6959</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isTaxID.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MAJOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/1" target="_blank" rel="noopener noreferrer">Open PR #1</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="merged" data-search="aakx7g5ifassvwsfzp3m javascript:s7773 v0ice-04_validator.js:src/lib/istaxid.js">
+  <summary><span class="issue-key">AaKX7g5iFasSVWSFzp3M</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isTaxID.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/2" target="_blank" rel="noopener noreferrer">Open PR #2</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="merged" data-search="aakx7g5ifassvwsfzp3x javascript:s7773 v0ice-04_validator.js:src/lib/istaxid.js">
+  <summary><span class="issue-key">AaKX7g5iFasSVWSFzp3X</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isTaxID.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/3" target="_blank" rel="noopener noreferrer">Open PR #3</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="merged" data-search="aakx7g5ifassvwsfzp3y javascript:s7773 v0ice-04_validator.js:src/lib/istaxid.js">
+  <summary><span class="issue-key">AaKX7g5iFasSVWSFzp3Y</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isTaxID.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/4" target="_blank" rel="noopener noreferrer">Open PR #4</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="merged" data-search="aakx7g5hfassvwsfzp20 javascript:s7773 v0ice-04_validator.js:src/lib/istaxid.js">
+  <summary><span class="issue-key">AaKX7g5hFasSVWSFzp20</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isTaxID.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/5" target="_blank" rel="noopener noreferrer">Open PR #5</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="merged" data-search="aakx7g3yfassvwsfzp2z javascript:s7773 v0ice-04_validator.js:src/lib/isvat.js">
+  <summary><span class="issue-key">AaKX7g3YFasSVWSFzp2Z</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isVAT.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/6" target="_blank" rel="noopener noreferrer">Open PR #6</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="merged" data-search="aakx7g5ifassvwsfzp3r javascript:s7773 v0ice-04_validator.js:src/lib/istaxid.js">
+  <summary><span class="issue-key">AaKX7g5iFasSVWSFzp3r</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isTaxID.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/7" target="_blank" rel="noopener noreferrer">Open PR #7</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="merged" data-search="aakx7g5ifassvwsfzp26 javascript:s7773 v0ice-04_validator.js:src/lib/istaxid.js">
+  <summary><span class="issue-key">AaKX7g5iFasSVWSFzp26</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isTaxID.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/8" target="_blank" rel="noopener noreferrer">Open PR #8</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details><details class="issue-card" data-outcome="merged" data-search="aakx7g4dfassvwsfzp2g javascript:s7773 v0ice-04_validator.js:src/lib/isdate.js">
+  <summary><span class="issue-key">AaKX7g4dFasSVWSFzp2g</span><span class="pill merged">Fixed & Merged</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <div class="issue-body">
+    <dl>
+      <div><dt>SonarQube rule</dt><dd><code>javascript:S7773</code></dd></div>
+      <div><dt>Component</dt><dd><code>v0ice-04_validator.js:src/lib/isDate.js</code></dd></div>
+      <div><dt>Severity</dt><dd>MINOR</dd></div>
+      <div><dt>Attempts</dt><dd>1</dd></div>
+      <div><dt>Pull request</dt><dd><a href="https://github.com/v0ice-04/validator.js/pull/9" target="_blank" rel="noopener noreferrer">Open PR #9</a></dd></div>
+      <div><dt>Estimated effort</dt><dd>2 min</dd></div>
+    </dl>
+    
+    
+  </div>
+</details></div>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel" aria-labelledby="attention-heading">
+      <h2 id="attention-heading">Needs Your Attention</h2>
+      <p class="empty">Morning checklist · progress is saved in this browser.</p>
+      <div class="checklist"><p class="empty">Nothing needs a human mop this morning. ✨</p></div>
+    </section>
+    <section class="panel" aria-labelledby="outcomes-heading">
+      <h2 id="outcomes-heading">Outcomes</h2>
+      <svg viewBox="0 0 520 176" role="img" aria-labelledby="chart-title chart-desc">
+        <title id="chart-title">Issue outcome bar chart</title><desc id="chart-desc">9 merged, 0 needing attention, 0 observed or awaiting merge.</desc><text x="0" y="41" class="bar-label">Fixed & Merged</text><rect x="174" y="28" width="300" height="22" rx="7" class="bar-track"/><rect x="174" y="28" width="300" height="22" rx="7" fill="#6ee7b7"/><text x="486" y="43" class="bar-value">9</text><text x="0" y="95" class="bar-label">Needs Attention</text><rect x="174" y="82" width="300" height="22" rx="7" class="bar-track"/><rect x="174" y="82" width="0" height="22" rx="7" fill="#fda4af"/><text x="486" y="97" class="bar-value">0</text><text x="0" y="149" class="bar-label">Observed / Awaiting</text><rect x="174" y="136" width="300" height="22" rx="7" class="bar-track"/><rect x="174" y="136" width="0" height="22" rx="7" fill="#93c5fd"/><text x="486" y="151" class="bar-value">0</text>
+      </svg>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="timeline-heading">
+    <h2 id="timeline-heading">Cycle &amp; Crash-Recovery Timeline</h2>
+    <ol class="timeline"><li class="timeline-event cycle"><time datetime="2026-12-21T09:28:57.799Z">2026-12-21T09:28:57.799Z</time><div><strong>Cycle 1 · completed</strong><p>117 issues found, 1 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-21T10:16:44.871Z">2026-12-21T10:16:44.871Z</time><div><strong>Cycle 2 · completed</strong><p>116 issues found, 1 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-21T11:04:23.006Z">2026-12-21T11:04:23.006Z</time><div><strong>Cycle 3 · completed</strong><p>114 issues found, 1 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-21T11:52:21.447Z">2026-12-21T11:52:21.447Z</time><div><strong>Cycle 4 · completed</strong><p>113 issues found, 1 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-21T12:39:22.888Z">2026-12-21T12:39:22.888Z</time><div><strong>Cycle 5 · completed</strong><p>112 issues found, 1 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-21T13:27:10.842Z">2026-12-21T13:27:10.842Z</time><div><strong>Cycle 6 · completed</strong><p>111 issues found, 1 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-21T14:15:03.158Z">2026-12-21T14:15:03.158Z</time><div><strong>Cycle 7 · completed</strong><p>110 issues found, 1 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-21T15:03:43.119Z">2026-12-21T15:03:43.119Z</time><div><strong>Cycle 8 · completed</strong><p>109 issues found, 1 merged</p></div></li><li class="timeline-event cycle"><time datetime="2026-12-21T15:53:40.459Z">2026-12-21T15:53:40.459Z</time><div><strong>Cycle 9 · completed</strong><p>108 issues found, 1 merged</p></div></li></ol>
+  </section>
+  <footer>Self-contained Night Janitor report · Started 2026-12-21T09:28:57.794Z · Finished 2026-12-21T16:43:18.548Z</footer>
+</main>
+<script>
+(() => {
+  const cards = Array.from(document.querySelectorAll('.issue-card'));
+  const tabs = Array.from(document.querySelectorAll('[data-filter]'));
+  const search = document.getElementById('issue-search');
+  const visibleCount = document.getElementById('visible-count');
+  let filter = 'all';
+  function applyFilters() {
+    const query = search.value.trim().toLowerCase();
+    let visible = 0;
+    for (const card of cards) {
+      const matchesTab = filter === 'all' || card.dataset.outcome === filter;
+      const matchesSearch = !query || card.dataset.search.includes(query);
+      card.hidden = !(matchesTab && matchesSearch);
+      if (!card.hidden) visible += 1;
+    }
+    visibleCount.textContent = visible + ' of ' + cards.length + ' issues';
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      filter = tab.dataset.filter;
+      for (const item of tabs) item.setAttribute('aria-selected', String(item === tab));
+      applyFilters();
+    });
+  }
+  search.addEventListener('input', applyFilters);
+  applyFilters();
+
+  const storageKey = 'night-janitor-checklist:' + document.body.dataset.reportDate;
+  const checkboxes = Array.from(document.querySelectorAll('[data-check-id]'));
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch { saved = {}; }
+  for (const checkbox of checkboxes) {
+    checkbox.checked = saved[checkbox.dataset.checkId] === true;
+    checkbox.addEventListener('change', () => {
+      saved[checkbox.dataset.checkId] = checkbox.checked;
+      try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* Storage can be disabled; the checklist still works for this view. */ }
+    });
+  }
+})();
+</script>
+</body>
+</html>

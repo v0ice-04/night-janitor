@@ -1,0 +1,14 @@
+{
+  "startedAt": "2026-12-21T08:51:38.454Z",
+  "finishedAt": "2026-12-21T09:08:33.016Z",
+  "totalDurationMs": 1014562,
+  "completed": false,
+  "dryRun": false,
+  "cycles": 2,
+  "issuesFixed": 0,
+  "issuesSkipped": 0,
+  "issuesFailed": 2,
+  "crashes": 0,
+  "restarts": 0,
+  "heartbeats": 16
+}

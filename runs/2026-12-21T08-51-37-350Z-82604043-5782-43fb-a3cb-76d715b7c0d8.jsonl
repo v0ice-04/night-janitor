@@ -1,0 +1,52 @@
+{"timestamp":"2026-12-21T08:51:38.443Z","level":"info","message":"Target repository","context":{"repository":"v0ice-04/devmoji","baseBranch":"master","dryRun":false}}
+{"timestamp":"2026-12-21T08:51:38.462Z","level":"debug","message":"Checkpoint saved","context":{"cycle":0,"savedAt":"2026-12-21T08:51:38.454Z"}}
+{"timestamp":"2026-12-21T08:51:38.466Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:51:38.463Z"}}
+{"timestamp":"2026-12-21T08:51:38.868Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:51:38.854Z"}}
+{"timestamp":"2026-12-21T08:52:38.464Z","level":"debug","message":"Heartbeat","context":{"heartbeat":1,"cycle":1}}
+{"timestamp":"2026-12-21T08:52:38.499Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:52:38.465Z"}}
+{"timestamp":"2026-12-21T08:52:39.261Z","level":"info","message":"Starting Tirion fix","context":{"issueKey":"AaKNYCl6dFLeNZfjAKLp","rule":"typescript:S7773","attempt":1,"branch":"janitor/aaknycl6dflenzfjaklp-a1"}}
+{"timestamp":"2026-12-21T08:52:42.427Z","level":"warn","message":"Fix attempt failed","context":{"issueKey":"AaKNYCl6dFLeNZfjAKLp","attempt":1,"reason":"warning: ~/night-janitor/checkouts/AaKNYCl6dFLeNZfjAKLp is registered as new workspace 69fdab77d11fc4d2e47ee6b0b2bd4903: the directory there replaced the one workspace 9191d2e9486bfdacceec8b207195fa74 was recorded for, and nothing shows it is the same checkout. 9191d2e9486bfdacceec8b207195fa74 keeps its sessions; to continue it here instead, run `tirion workspaces relink 9191d2e9486bfdacceec8b207195fa74 ~/night-janitor/checkouts/AaKNYCl6dFLeNZfjAKLp --allow-cross-volume`, workspace 69fdab77d11fc4d2e47ee6b0b2bd4903, path ~/night-janitor/checkouts/AaKNYCl6dFLeNZfjAKLp\nwarning: Custom provider profile \"nvidia-nemotron\" bypasses the URL allow-list; verify base_url=https://integrate.api.nvidia.com is trusted before credentials are sent to it. (provider_profiles.nvidia-nemotron)\ntirion: session sess_653c15a7ebdad54d\ntirion: failed after 0s, no tool calls, nvidia/nemotron-3-ultra-550b-a55b, session sess_653c15a7ebdad54d\nerror: provider request failed: 400 Bad Request: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9': DEGRADED function cannot be invoked\"}\n  next: retry it in the session with `tirion --resume sess_653c15a7ebdad54d`\n"}}
+{"timestamp":"2026-12-21T08:52:42.435Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:52:42.428Z"}}
+{"timestamp":"2026-12-21T08:52:42.441Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:52:42.436Z"}}
+{"timestamp":"2026-12-21T08:53:38.464Z","level":"debug","message":"Heartbeat","context":{"heartbeat":2,"cycle":1}}
+{"timestamp":"2026-12-21T08:53:38.479Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:53:38.465Z"}}
+{"timestamp":"2026-12-21T08:54:38.464Z","level":"debug","message":"Heartbeat","context":{"heartbeat":3,"cycle":1}}
+{"timestamp":"2026-12-21T08:54:38.478Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:54:38.464Z"}}
+{"timestamp":"2026-12-21T08:55:38.465Z","level":"debug","message":"Heartbeat","context":{"heartbeat":4,"cycle":1}}
+{"timestamp":"2026-12-21T08:55:38.482Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:55:38.475Z"}}
+{"timestamp":"2026-12-21T08:56:38.466Z","level":"debug","message":"Heartbeat","context":{"heartbeat":5,"cycle":1}}
+{"timestamp":"2026-12-21T08:56:38.479Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:56:38.466Z"}}
+{"timestamp":"2026-12-21T08:57:38.466Z","level":"debug","message":"Heartbeat","context":{"heartbeat":6,"cycle":1}}
+{"timestamp":"2026-12-21T08:57:38.472Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:57:38.467Z"}}
+{"timestamp":"2026-12-21T08:58:38.466Z","level":"debug","message":"Heartbeat","context":{"heartbeat":7,"cycle":1}}
+{"timestamp":"2026-12-21T08:58:38.574Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:58:38.466Z"}}
+{"timestamp":"2026-12-21T08:59:38.466Z","level":"debug","message":"Heartbeat","context":{"heartbeat":8,"cycle":1}}
+{"timestamp":"2026-12-21T08:59:38.471Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T08:59:38.466Z"}}
+{"timestamp":"2026-12-21T09:00:38.466Z","level":"debug","message":"Heartbeat","context":{"heartbeat":9,"cycle":1}}
+{"timestamp":"2026-12-21T09:00:38.471Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:00:38.466Z"}}
+{"timestamp":"2026-12-21T09:01:38.466Z","level":"debug","message":"Heartbeat","context":{"heartbeat":10,"cycle":1}}
+{"timestamp":"2026-12-21T09:01:38.472Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:01:38.467Z"}}
+{"timestamp":"2026-12-21T09:02:38.466Z","level":"debug","message":"Heartbeat","context":{"heartbeat":11,"cycle":1}}
+{"timestamp":"2026-12-21T09:02:38.481Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:02:38.476Z"}}
+{"timestamp":"2026-12-21T09:02:42.456Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:02:42.447Z"}}
+{"timestamp":"2026-12-21T09:02:42.974Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:02:42.969Z"}}
+{"timestamp":"2026-12-21T09:03:38.467Z","level":"debug","message":"Heartbeat","context":{"heartbeat":12,"cycle":2}}
+{"timestamp":"2026-12-21T09:03:38.473Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:03:38.467Z"}}
+{"timestamp":"2026-12-21T09:04:10.676Z","level":"info","message":"Starting Tirion fix","context":{"issueKey":"AaKNYCkrdFLeNZfjAKLl","rule":"typescript:S2201","attempt":1,"branch":"janitor/aaknyckrdflenzfjakll-a1"}}
+{"timestamp":"2026-12-21T09:04:15.103Z","level":"warn","message":"Fix attempt failed","context":{"issueKey":"AaKNYCkrdFLeNZfjAKLl","attempt":1,"reason":"warning: ~/night-janitor/checkouts/AaKNYCkrdFLeNZfjAKLl is registered as new workspace 88489ed286d26181d183ddd19d9f8cc1: the directory there replaced the one workspace 77d98753209f6d56c6938ca0f7d6bb55 was recorded for, and nothing shows it is the same checkout. 77d98753209f6d56c6938ca0f7d6bb55 keeps its sessions; to continue it here instead, run `tirion workspaces relink 77d98753209f6d56c6938ca0f7d6bb55 ~/night-janitor/checkouts/AaKNYCkrdFLeNZfjAKLl --allow-cross-volume`, workspace 88489ed286d26181d183ddd19d9f8cc1, path ~/night-janitor/checkouts/AaKNYCkrdFLeNZfjAKLl\nwarning: Custom provider profile \"nvidia-nemotron\" bypasses the URL allow-list; verify base_url=https://integrate.api.nvidia.com is trusted before credentials are sent to it. (provider_profiles.nvidia-nemotron)\ntirion: session sess_ad6e15cf26d3e804\ntirion: failed after 1s, no tool calls, nvidia/nemotron-3-ultra-550b-a55b, session sess_ad6e15cf26d3e804\nerror: provider request failed: 400 Bad Request: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9': DEGRADED function cannot be invoked\"}\n  next: retry it in the session with `tirion --resume sess_ad6e15cf26d3e804`\n"}}
+{"timestamp":"2026-12-21T09:04:15.125Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:04:15.103Z"}}
+{"timestamp":"2026-12-21T09:04:15.140Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:04:15.126Z"}}
+{"timestamp":"2026-12-21T09:04:38.467Z","level":"debug","message":"Heartbeat","context":{"heartbeat":13,"cycle":2}}
+{"timestamp":"2026-12-21T09:04:38.497Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:04:38.468Z"}}
+{"timestamp":"2026-12-21T09:05:38.468Z","level":"debug","message":"Heartbeat","context":{"heartbeat":14,"cycle":2}}
+{"timestamp":"2026-12-21T09:05:38.475Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:05:38.469Z"}}
+{"timestamp":"2026-12-21T09:06:38.528Z","level":"debug","message":"Heartbeat","context":{"heartbeat":15,"cycle":2}}
+{"timestamp":"2026-12-21T09:06:38.545Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:06:38.539Z"}}
+{"timestamp":"2026-12-21T09:07:38.532Z","level":"debug","message":"Heartbeat","context":{"heartbeat":16,"cycle":2}}
+{"timestamp":"2026-12-21T09:07:38.541Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:07:38.534Z"}}
+{"timestamp":"2026-12-21T09:08:33.006Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:08:32.995Z"}}
+{"timestamp":"2026-12-21T09:08:33.007Z","level":"warn","message":"Shutdown requested; checkpoint saved","context":{"signal":"SIGINT"}}
+{"timestamp":"2026-12-21T09:08:33.016Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:08:33.008Z"}}
+{"timestamp":"2026-12-21T09:08:33.024Z","level":"info","message":"Run summary written","context":{"summaryPath":"runs/run-summary-2026-12-21T08-51-38-454Z.json","startedAt":"2026-12-21T08:51:38.454Z","finishedAt":"2026-12-21T09:08:33.016Z","totalDurationMs":1014562,"completed":false,"dryRun":false,"cycles":2,"issuesFixed":0,"issuesSkipped":0,"issuesFailed":2,"crashes":0,"restarts":0,"heartbeats":16}}
+{"timestamp":"2026-12-21T09:08:33.045Z","level":"info","message":"Morning report written","context":{"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-21.html"}}
+{"timestamp":"2026-12-21T09:08:33.045Z","level":"info","message":"Night shift complete","context":{"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-21.html","cycles":2,"completed":false}}

@@ -1,0 +1,57 @@
+2026-12-21T09:08:32.066Z INFO Target repository {"repository":"v0ice-04/devmoji","baseBranch":"master","dryRun":false}
+2026-12-21T09:08:32.082Z DEBUG Checkpoint saved {"cycle":0,"savedAt":"2026-12-21T09:08:32.068Z"}
+2026-12-21T09:08:32.087Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:08:32.082Z"}
+2026-12-21T09:08:32.494Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:08:32.487Z"}
+2026-12-21T09:09:32.083Z DEBUG Heartbeat {"heartbeat":1,"cycle":1}
+2026-12-21T09:09:32.115Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:09:32.084Z"}
+2026-12-21T09:09:45.795Z INFO Starting Tirion fix {"issueKey":"AaKNYCl6dFLeNZfjAKLp","rule":"typescript:S7773","attempt":1,"branch":"janitor/aaknycl6dflenzfjaklp-a1"}
+2026-12-21T09:10:32.091Z DEBUG Heartbeat {"heartbeat":2,"cycle":1}
+2026-12-21T09:10:32.198Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:10:32.140Z"}
+2026-12-21T09:10:41.579Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:10:41.564Z"}
+2026-12-21T09:10:41.969Z DEBUG Quality Gate is not ready {"pullRequest":1,"reason":"SonarQube HTTP 404 for https://sonarcloud.io/api/qualitygates/project_status?projectKey=v0ice-04_devmoji&pullRequest=1: {\"errors\":[{\"msg\":\"Component \\u0027v0ice-04_devmoji\\u0027 of pull request \\u00271\\u0027 not found\"}]}"}
+2026-12-21T09:11:16.615Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:11:16.600Z"}
+2026-12-21T09:11:16.619Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:11:16.615Z"}
+2026-12-21T09:11:32.092Z DEBUG Heartbeat {"heartbeat":3,"cycle":1}
+2026-12-21T09:11:32.109Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:11:32.092Z"}
+2026-12-21T09:12:32.092Z DEBUG Heartbeat {"heartbeat":4,"cycle":1}
+2026-12-21T09:12:32.099Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:12:32.093Z"}
+2026-12-21T09:13:32.093Z DEBUG Heartbeat {"heartbeat":5,"cycle":1}
+2026-12-21T09:13:32.110Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:13:32.104Z"}
+2026-12-21T09:14:32.094Z DEBUG Heartbeat {"heartbeat":6,"cycle":1}
+2026-12-21T09:14:32.109Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:14:32.094Z"}
+2026-12-21T09:15:32.094Z DEBUG Heartbeat {"heartbeat":7,"cycle":1}
+2026-12-21T09:15:32.110Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:15:32.095Z"}
+2026-12-21T09:16:32.095Z DEBUG Heartbeat {"heartbeat":8,"cycle":1}
+2026-12-21T09:16:32.108Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:16:32.096Z"}
+2026-12-21T09:17:32.096Z DEBUG Heartbeat {"heartbeat":9,"cycle":1}
+2026-12-21T09:17:32.111Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:17:32.097Z"}
+2026-12-21T09:18:32.097Z DEBUG Heartbeat {"heartbeat":10,"cycle":1}
+2026-12-21T09:18:32.111Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:18:32.098Z"}
+2026-12-21T09:19:32.099Z DEBUG Heartbeat {"heartbeat":11,"cycle":1}
+2026-12-21T09:19:32.113Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:19:32.099Z"}
+2026-12-21T09:20:32.099Z DEBUG Heartbeat {"heartbeat":12,"cycle":1}
+2026-12-21T09:20:32.106Z DEBUG Checkpoint saved {"cycle":1,"savedAt":"2026-12-21T09:20:32.100Z"}
+2026-12-21T09:21:16.682Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:21:16.669Z"}
+2026-12-21T09:21:17.178Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:21:17.165Z"}
+2026-12-21T09:21:32.098Z DEBUG Heartbeat {"heartbeat":13,"cycle":2}
+2026-12-21T09:21:32.138Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:21:32.098Z"}
+2026-12-21T09:21:39.861Z INFO Starting Tirion fix {"issueKey":"AaKNYCkrdFLeNZfjAKLl","rule":"typescript:S2201","attempt":1,"branch":"janitor/aaknyckrdflenzfjakll-a1"}
+2026-12-21T09:22:32.099Z DEBUG Heartbeat {"heartbeat":14,"cycle":2}
+2026-12-21T09:22:32.122Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:22:32.099Z"}
+2026-12-21T09:22:42.553Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:22:42.548Z"}
+2026-12-21T09:22:43.190Z DEBUG Quality Gate is not ready {"pullRequest":2,"reason":"SonarQube HTTP 404 for https://sonarcloud.io/api/qualitygates/project_status?projectKey=v0ice-04_devmoji&pullRequest=2: {\"errors\":[{\"msg\":\"Component \\u0027v0ice-04_devmoji\\u0027 of pull request \\u00272\\u0027 not found\"}]}"}
+2026-12-21T09:23:14.321Z INFO Daily merge limit reached (1/1); pull request closed {"pullRequest":2}
+2026-12-21T09:23:16.730Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:23:16.717Z"}
+2026-12-21T09:23:16.734Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:23:16.730Z"}
+2026-12-21T09:23:32.099Z DEBUG Heartbeat {"heartbeat":15,"cycle":2}
+2026-12-21T09:23:32.113Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:23:32.099Z"}
+2026-12-21T09:24:32.123Z DEBUG Heartbeat {"heartbeat":16,"cycle":2}
+2026-12-21T09:24:32.136Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:24:32.123Z"}
+2026-12-21T09:25:32.183Z DEBUG Heartbeat {"heartbeat":17,"cycle":2}
+2026-12-21T09:25:32.191Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:25:32.185Z"}
+2026-12-21T09:25:35.713Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:25:35.698Z"}
+2026-12-21T09:25:35.713Z WARN Shutdown requested; checkpoint saved {"signal":"SIGINT"}
+2026-12-21T09:25:35.718Z DEBUG Checkpoint saved {"cycle":2,"savedAt":"2026-12-21T09:25:35.713Z"}
+2026-12-21T09:25:35.720Z INFO Run summary written {"summaryPath":"runs/run-summary-2026-12-21T09-08-32-068Z.json","startedAt":"2026-12-21T09:08:32.068Z","finishedAt":"2026-12-21T09:25:35.718Z","totalDurationMs":1023650,"completed":false,"dryRun":false,"cycles":2,"issuesFixed":1,"issuesSkipped":0,"issuesFailed":1,"crashes":0,"restarts":0,"heartbeats":17}
+2026-12-21T09:25:35.725Z INFO Morning report written {"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-21.html"}
+2026-12-21T09:25:35.726Z INFO Night shift complete {"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-21.html","cycles":2,"completed":false}

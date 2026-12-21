@@ -1,0 +1,57 @@
+{"timestamp":"2026-12-21T09:08:32.066Z","level":"info","message":"Target repository","context":{"repository":"v0ice-04/devmoji","baseBranch":"master","dryRun":false}}
+{"timestamp":"2026-12-21T09:08:32.082Z","level":"debug","message":"Checkpoint saved","context":{"cycle":0,"savedAt":"2026-12-21T09:08:32.068Z"}}
+{"timestamp":"2026-12-21T09:08:32.087Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:08:32.082Z"}}
+{"timestamp":"2026-12-21T09:08:32.494Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:08:32.487Z"}}
+{"timestamp":"2026-12-21T09:09:32.083Z","level":"debug","message":"Heartbeat","context":{"heartbeat":1,"cycle":1}}
+{"timestamp":"2026-12-21T09:09:32.115Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:09:32.084Z"}}
+{"timestamp":"2026-12-21T09:09:45.795Z","level":"info","message":"Starting Tirion fix","context":{"issueKey":"AaKNYCl6dFLeNZfjAKLp","rule":"typescript:S7773","attempt":1,"branch":"janitor/aaknycl6dflenzfjaklp-a1"}}
+{"timestamp":"2026-12-21T09:10:32.091Z","level":"debug","message":"Heartbeat","context":{"heartbeat":2,"cycle":1}}
+{"timestamp":"2026-12-21T09:10:32.198Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:10:32.140Z"}}
+{"timestamp":"2026-12-21T09:10:41.579Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:10:41.564Z"}}
+{"timestamp":"2026-12-21T09:10:41.969Z","level":"debug","message":"Quality Gate is not ready","context":{"pullRequest":1,"reason":"SonarQube HTTP 404 for https://sonarcloud.io/api/qualitygates/project_status?projectKey=v0ice-04_devmoji&pullRequest=1: {\"errors\":[{\"msg\":\"Component \\u0027v0ice-04_devmoji\\u0027 of pull request \\u00271\\u0027 not found\"}]}"}}
+{"timestamp":"2026-12-21T09:11:16.615Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:11:16.600Z"}}
+{"timestamp":"2026-12-21T09:11:16.619Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:11:16.615Z"}}
+{"timestamp":"2026-12-21T09:11:32.092Z","level":"debug","message":"Heartbeat","context":{"heartbeat":3,"cycle":1}}
+{"timestamp":"2026-12-21T09:11:32.109Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:11:32.092Z"}}
+{"timestamp":"2026-12-21T09:12:32.092Z","level":"debug","message":"Heartbeat","context":{"heartbeat":4,"cycle":1}}
+{"timestamp":"2026-12-21T09:12:32.099Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:12:32.093Z"}}
+{"timestamp":"2026-12-21T09:13:32.093Z","level":"debug","message":"Heartbeat","context":{"heartbeat":5,"cycle":1}}
+{"timestamp":"2026-12-21T09:13:32.110Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:13:32.104Z"}}
+{"timestamp":"2026-12-21T09:14:32.094Z","level":"debug","message":"Heartbeat","context":{"heartbeat":6,"cycle":1}}
+{"timestamp":"2026-12-21T09:14:32.109Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:14:32.094Z"}}
+{"timestamp":"2026-12-21T09:15:32.094Z","level":"debug","message":"Heartbeat","context":{"heartbeat":7,"cycle":1}}
+{"timestamp":"2026-12-21T09:15:32.110Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:15:32.095Z"}}
+{"timestamp":"2026-12-21T09:16:32.095Z","level":"debug","message":"Heartbeat","context":{"heartbeat":8,"cycle":1}}
+{"timestamp":"2026-12-21T09:16:32.108Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:16:32.096Z"}}
+{"timestamp":"2026-12-21T09:17:32.096Z","level":"debug","message":"Heartbeat","context":{"heartbeat":9,"cycle":1}}
+{"timestamp":"2026-12-21T09:17:32.111Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:17:32.097Z"}}
+{"timestamp":"2026-12-21T09:18:32.097Z","level":"debug","message":"Heartbeat","context":{"heartbeat":10,"cycle":1}}
+{"timestamp":"2026-12-21T09:18:32.111Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:18:32.098Z"}}
+{"timestamp":"2026-12-21T09:19:32.099Z","level":"debug","message":"Heartbeat","context":{"heartbeat":11,"cycle":1}}
+{"timestamp":"2026-12-21T09:19:32.113Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:19:32.099Z"}}
+{"timestamp":"2026-12-21T09:20:32.099Z","level":"debug","message":"Heartbeat","context":{"heartbeat":12,"cycle":1}}
+{"timestamp":"2026-12-21T09:20:32.106Z","level":"debug","message":"Checkpoint saved","context":{"cycle":1,"savedAt":"2026-12-21T09:20:32.100Z"}}
+{"timestamp":"2026-12-21T09:21:16.682Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:21:16.669Z"}}
+{"timestamp":"2026-12-21T09:21:17.178Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:21:17.165Z"}}
+{"timestamp":"2026-12-21T09:21:32.098Z","level":"debug","message":"Heartbeat","context":{"heartbeat":13,"cycle":2}}
+{"timestamp":"2026-12-21T09:21:32.138Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:21:32.098Z"}}
+{"timestamp":"2026-12-21T09:21:39.861Z","level":"info","message":"Starting Tirion fix","context":{"issueKey":"AaKNYCkrdFLeNZfjAKLl","rule":"typescript:S2201","attempt":1,"branch":"janitor/aaknyckrdflenzfjakll-a1"}}
+{"timestamp":"2026-12-21T09:22:32.099Z","level":"debug","message":"Heartbeat","context":{"heartbeat":14,"cycle":2}}
+{"timestamp":"2026-12-21T09:22:32.122Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:22:32.099Z"}}
+{"timestamp":"2026-12-21T09:22:42.553Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:22:42.548Z"}}
+{"timestamp":"2026-12-21T09:22:43.190Z","level":"debug","message":"Quality Gate is not ready","context":{"pullRequest":2,"reason":"SonarQube HTTP 404 for https://sonarcloud.io/api/qualitygates/project_status?projectKey=v0ice-04_devmoji&pullRequest=2: {\"errors\":[{\"msg\":\"Component \\u0027v0ice-04_devmoji\\u0027 of pull request \\u00272\\u0027 not found\"}]}"}}
+{"timestamp":"2026-12-21T09:23:14.321Z","level":"info","message":"Daily merge limit reached (1/1); pull request closed","context":{"pullRequest":2}}
+{"timestamp":"2026-12-21T09:23:16.730Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:23:16.717Z"}}
+{"timestamp":"2026-12-21T09:23:16.734Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:23:16.730Z"}}
+{"timestamp":"2026-12-21T09:23:32.099Z","level":"debug","message":"Heartbeat","context":{"heartbeat":15,"cycle":2}}
+{"timestamp":"2026-12-21T09:23:32.113Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:23:32.099Z"}}
+{"timestamp":"2026-12-21T09:24:32.123Z","level":"debug","message":"Heartbeat","context":{"heartbeat":16,"cycle":2}}
+{"timestamp":"2026-12-21T09:24:32.136Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:24:32.123Z"}}
+{"timestamp":"2026-12-21T09:25:32.183Z","level":"debug","message":"Heartbeat","context":{"heartbeat":17,"cycle":2}}
+{"timestamp":"2026-12-21T09:25:32.191Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:25:32.185Z"}}
+{"timestamp":"2026-12-21T09:25:35.713Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:25:35.698Z"}}
+{"timestamp":"2026-12-21T09:25:35.713Z","level":"warn","message":"Shutdown requested; checkpoint saved","context":{"signal":"SIGINT"}}
+{"timestamp":"2026-12-21T09:25:35.718Z","level":"debug","message":"Checkpoint saved","context":{"cycle":2,"savedAt":"2026-12-21T09:25:35.713Z"}}
+{"timestamp":"2026-12-21T09:25:35.720Z","level":"info","message":"Run summary written","context":{"summaryPath":"runs/run-summary-2026-12-21T09-08-32-068Z.json","startedAt":"2026-12-21T09:08:32.068Z","finishedAt":"2026-12-21T09:25:35.718Z","totalDurationMs":1023650,"completed":false,"dryRun":false,"cycles":2,"issuesFixed":1,"issuesSkipped":0,"issuesFailed":1,"crashes":0,"restarts":0,"heartbeats":17}}
+{"timestamp":"2026-12-21T09:25:35.725Z","level":"info","message":"Morning report written","context":{"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-21.html"}}
+{"timestamp":"2026-12-21T09:25:35.726Z","level":"info","message":"Night shift complete","context":{"reportPath":"/home/aryan/night-janitor/runs/report-2026-12-21.html","cycles":2,"completed":false}}
