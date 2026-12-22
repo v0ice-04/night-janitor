@@ -23,11 +23,19 @@ Full interactive report: [Night Shift Handover](https://v0ice-04.github.io/night
 
 ### Evidence from the validator.js overnight run
 
-The following screenshots show the real GitHub pull requests created during the run and the matching SonarQube project quality-gate status.
+The following screenshots show the real GitHub pull requests created during the run and the SonarQube issue count before and after the overnight cleanup.
 
 ![validator.js pull requests from the overnight run](docs/screenshots/validatorjs-pull-requests.webp)
 
-![SonarQube validator.js project overview showing the Quality Gate passed](docs/screenshots/sonarqube-quality-gate.webp)
+#### SonarQube issues: before and after
+
+The SonarQube issue count decreased from **117 before the run (cycle 1)** to **108 after the run (cycle 9)** — **9 fewer issues** across the overnight run.
+
+| Before the run — 117 issues | After the run — 108 issues |
+| --- | --- |
+| ![SonarQube validator.js project before the overnight run: 117 issues](docs/screenshots/sonarqube-quality-gate.webp) | ![SonarQube validator.js project after the overnight run: 108 issues](docs/screenshots/sonarqube-quality-gate_after.webp) |
+
+Both screenshots are included as before-and-after evidence of the issue-count reduction.
 
 ## Crash-recovery demo
 
