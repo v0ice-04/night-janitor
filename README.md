@@ -84,7 +84,9 @@ After checking the dry run, set `DRY_RUN=false` in `.env` and start the supervis
 npm run start:night:supervised
 ```
 
-**Watch the live logs in a second Ubuntu tab**
+**Watch the live logs**
+
+Run this in a second terminal. This command works on Linux, macOS, and WSL:
 
 ```bash
 cd ~/night-janitor
@@ -93,8 +95,21 @@ tail -f "$(ls -t runs/*.log | head -n 1)"
 
 **View the morning handover report**
 
+We used Ubuntu on WSL2 as our sandbox, so the WSL command is shown first. Choose the command for your environment. Change `~/night-janitor` if you cloned the repository somewhere else.
+
+WSL2:
 ```bash
 explorer.exe "$(wslpath -w ~/night-janitor/runs)"
+```
+
+Linux:
+```bash
+xdg-open ~/night-janitor/runs
+```
+
+macOS:
+```bash
+open ~/night-janitor/runs
 ```
 
 **Commit and push the 6 hour log and report**
