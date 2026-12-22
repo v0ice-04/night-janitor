@@ -13,17 +13,17 @@ Night Janitor automates the work and lets the Quality Gate decide what can merge
 
 ## Results from a real overnight run
 
-On the [validator.js fork](https://github.com/v0ice-04/validator.js), the December 21 run merged **9 pull requests** after **7h 14m unattended** across **9 cycles**.
+On the [validator.js fork](https://github.com/v0ice-04/validator.js), the December 21 run merged **9 pull requests** across **9 cycles**. The intended run window was **6 hours**; the process actually ran for **7h 14m**.
 
-There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 1** to **108 in cycle 9**.
+There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 1** to **108 in cycle 9**. The orchestrator checks the time limit between cycles, so an issue already being processed can make the final runtime exceed the configured window.
 
 Every merge happened only after the SonarQube Quality Gate passed.
 
 Full interactive report: [Night Shift Handover](https://v0ice-04.github.io/night-janitor/runs/report-2026-12-21.html).
 
-## Try it in 30 seconds
+## Run the crash-recovery demo
 
-No API tokens or live GitHub or SonarQube connection are needed. npm ci needs package registry access to install dependencies.
+The crash-recovery demo uses simulated GitHub and SonarQube services, so it needs no API tokens or live service connections. `npm ci` still needs access to the npm package registry.
 
 ```bash
 git clone https://github.com/v0ice-04/night-janitor.git
@@ -62,14 +62,14 @@ flowchart LR
 
 The janitor only opens pull requests on these configured forks. It refuses to run against its own repository.
 
-* [validator.js](https://github.com/v0ice-04/validator.js) is a fork of an open source project used for the 6 hour unattended run.
-* [devmoji](https://github.com/v0ice-04/devmoji) is a fork used to test the full flow end to end.
+* [validator.js](https://github.com/v0ice-04/validator.js) is a fork of an open source project used for the intended 6-hour unattended run (which actually ran for 7h 14m).
+* [devmoji](https://github.com/v0ice-04/devmoji) is another fork used to test the full flow end to end. These are example test targets; users can configure another suitable repository.
 
 ## Run it yourself
 
 We ran Night Janitor in Ubuntu on WSL2 (Windows Subsystem for Linux). Linux and macOS are also supported. You need Node.js 22.18 or newer, Git, and the Tirion CLI signed in to a model.
 
-Copy `.env.example` to `.env` and fill in the required values. Set the target fork with `GITHUB_OWNER` and `GITHUB_REPO`. Start with a dry run, then set `DRY_RUN=false` for live pull requests and merges.
+Copy `.env.example` to `.env` and fill in the required values. Set `GITHUB_OWNER` and `GITHUB_REPO` to the target repository (not this Night Janitor repository). The GitHub fine-grained token needs read/write access to Contents and Pull requests on that target repository. The SonarQube token and project key must grant access to the matching SonarQube project. Sign in to the Tirion CLI separately; if your Tirion model needs an API key, pass only that key's environment-variable name through `TIRION_ENV_PASSTHROUGH`. Start with `DRY_RUN=true`, then set `DRY_RUN=false` for live pull requests and merges.
 
 ```bash
 cp .env.example .env
