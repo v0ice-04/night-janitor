@@ -1,33 +1,43 @@
 # Night Janitor
 
-> Omega agents that fix SonarQube issues overnight using Tirion, and only merge what SonarQube's Quality Gate approves.
+Fix small SonarQube issues overnight with Tirion. Every pull request must pass the SonarQube Quality Gate before merge.
 
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=v0ice-04_night-janitor&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=v0ice-04_night-janitor&branch=main)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=v0ice-04_night-janitor&metric=coverage)](https://sonarcloud.io/summary/new_code?id=v0ice-04_night-janitor&branch=main)
 
-Every team has a backlog of small code issues that nobody wants to fix. Night Janitor works through that backlog while you sleep. The hard part is trusting what an AI did while nobody was watching, so every change has to prove itself before it is merged.
+## Why
 
-## Try it in 2 minutes (no tokens, no network)
+Small code issues pile up while teams focus on larger work.
+Nobody should trust an AI to change code overnight without checks.
+Night Janitor automates the work and lets the Quality Gate decide what can merge.
+
+## Results from a real overnight run
+
+On the [validator.js fork](https://github.com/v0ice-04/validator.js), the December 21 run merged **9 pull requests** after **7h 14m unattended** across **9 cycles**.
+
+There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 1** to **108 in cycle 9**.
+
+Every merge happened only after the SonarQube Quality Gate passed.
+
+<!-- Screenshot placeholder: add docs/screenshots/night-shift-report.png -->
+
+Full report: [runs/report-2026-12-21.html](runs/report-2026-12-21.html).
+
+## Try it in 30 seconds
+
+No tokens or network access are needed for this local demo.
 
 ```bash
 git clone https://github.com/v0ice-04/night-janitor.git
 cd night-janitor
-npm install
+npm ci
 npm run build
-npm test            # 130+ tests with coverage, about 20 seconds
-npm run demo:crash  # the pull-the-plug test, about 5 seconds
+npm run demo:crash
 ```
 
-`npm run demo:crash` runs the real orchestrator, verifier and checkpoint code against a small fake GitHub and SonarQube that live in a file. It then:
+The demo kills the real orchestrator with SIGKILL mid job, restarts it, and proves there is no duplicate pull request and each pull request is merged once.
 
-1. starts the night shift (process 1) and lets it open a pull request,
-2. kills process 1 with `SIGKILL` while that pull request waits for its Quality Gate,
-3. starts process 2, which resumes from the saved checkpoint,
-4. checks that nothing was repeated: one pull request per issue, each merged exactly once, no pull request closed by mistake, and the run summary shows one crash and one restart.
-
-The evidence (logs, checkpoint, fake GitHub state) is left in `state/crash-demo/`. Only the two services are fake there. The agents are the real code.
-
-## What a night looks like
+## How it works
 
 ```mermaid
 flowchart LR
@@ -44,47 +54,76 @@ flowchart LR
   V -.->|logs and report| RN[(runs/)]
 ```
 
-1. **Rank.** Open issues are read from SonarQube Cloud. Small, narrowly located issues go first, and an issue is dropped after 3 failed attempts. Issues that were tried less are picked first, so one stubborn issue cannot block the rest.
-2. **Fixer.** Works in a fresh clone on a branch named `janitor/<issue>-a<attempt>`. The janitor itself installs the dependencies and runs the baseline tests (an already failing repository is skipped), then runs Tirion in headless mode as a supervised Omega subagent (`--format result-json`, `--prompt-permission-mode fail-on-ask`, `--timeout 900`). Tirion only edits files. The janitor then checks the change (at least one file and no more than 8), runs the tests again, commits, pushes and opens the pull request. The GitHub token is never given to Tirion.
-3. **Verifier.** Waits for SonarQube's Quality Gate on that pull request. If the gate passes and the daily cap is not reached, it squash-merges exactly the commit that was verified. Otherwise it closes the pull request and writes down why. It never changes a gate.
-4. **Crash safety.** State is saved atomically after every step (`@future-agi/omega-core` file primitives). The step that was running when the process died runs again, so every side effect is idempotent: an open pull request for an issue is reused and never duplicated, and a merged one is never merged twice.
-5. **Morning report.** A run summary (`runs/run-summary-*.json`), a timestamped log (`runs/*.jsonl` and `runs/*.log`) and an HTML handover report (`runs/report-*.html`), optionally posted to Discord. Real crashes are counted separately from clean restarts.
+* SonarQube issues are ranked by scope and previous attempts.
+* The Fixer uses a fresh clone and asks Tirion to edit files only.
+* Tests run before and after the change. The janitor opens a pull request.
+* The Verifier waits for the Quality Gate and merges only the verified commit.
+* Atomic checkpoints and idempotent steps allow safe recovery after a restart.
 
-## Run it for real (Linux, macOS or WSL2 Ubuntu)
+## Test repositories
 
-Requirements: Node.js 22.18 or newer, git, and the Tirion CLI signed in to a model. On Windows use WSL2 and keep the repository inside the Linux file system (`~/night-janitor`).
+The janitor only opens pull requests on these configured forks. It refuses to run against its own repository.
+
+* [validator.js](https://github.com/v0ice-04/validator.js) is a fork of an open source project used for the 6 hour unattended run.
+* [devmoji](https://github.com/v0ice-04/devmoji) is a fork used to test the full flow end to end.
+
+## Run it yourself
+
+Use Linux, macOS, or WSL2. You need Node.js 22.18 or newer, Git, and the Tirion CLI signed in to a model.
+
+Copy `.env.example` to `.env` and fill in the required values. Set the target fork with `GITHUB_OWNER` and `GITHUB_REPO`. Start with a dry run, then set `DRY_RUN=false` for live pull requests and merges.
 
 ```bash
-cp .env.example .env     # fill it in with an editor
+cp .env.example .env
+npm ci
 npm run build
-DRY_RUN=true npm run start:night   # observe only: reads issues, changes nothing
-npm run start:night:supervised     # the real overnight run, with automatic restarts
+DRY_RUN=true npm run start:night
 ```
 
-- `GITHUB_OWNER` and `GITHUB_REPO` must point at the repository to clean, for example your fork of an open-source project. The program refuses to start if it points at this repository.
-- Set `DRY_RUN=false` for live pull requests and merges (capped by `MAX_MERGES_PER_DAY`).
-- The supervisor restarts the program after a crash or a kill, stops when the program finishes cleanly, and gives up if it crash-loops (more than 5 crashes in 10 minutes).
-- Press Ctrl+C once to stop cleanly. The next start resumes from the checkpoint. A finished run is archived under `state/archive/`, so the next start is a fresh run.
-- The program never asks questions at night: Tirion runs with `fail-on-ask`, and rate limits and HTTP 5xx errors are retried with backoff.
+After checking the dry run, set `DRY_RUN=false` in `.env` and start the supervisor:
 
-## Logs
+```bash
+npm run start:night:supervised
+```
 
-`runs/` contains output of real runs only. Files from a rehearsal are kept in a clearly named subfolder and are not part of the 6 hour run.
+**Watch the live logs in a second Ubuntu tab**
+
+```bash
+cd ~/night-janitor
+tail -f "$(ls -t runs/*.log | head -n 1)"
+```
+
+**View the morning handover report**
+
+```bash
+explorer.exe "$(wslpath -w ~/night-janitor/runs)"
+```
+
+**Commit and push the 6 hour log and report**
+
+```bash
+cd ~/night-janitor
+git add runs
+git commit -m "Add 6+ hour run log and morning report"
+git push origin main
+```
+
+The supervisor restarts after a crash, stops after a clean finish, and resumes from checkpoints. The daily merge cap is controlled by `MAX_MERGES_PER_DAY`.
 
 ## Tools used
 
-- **Tirion**: the main tool used to build this project, and the tool the agents call to fix issues.
-- **Omega** (`@future-agi/omega-core`): atomic checkpoint files and the sandboxed subagent runner that starts Tirion.
-- **SonarQube Cloud**: issue discovery and the Quality Gate that decides every merge.
-- **Claude** (chat assistant): used for a code review and for fixes to the supervisor, orchestrator, fixer and crash demo.
-- <!-- Add any other tool you really used here, for example Antigravity for machine setup. Be specific and honest. -->
+* **Tirion:** Main tool used to build the project and fix issues.
+* **Omega:** Checkpoints and the subagent runner.
+* **SonarQube Cloud:** The quality gate for every merge.
+* **Claude:** Code review, fixes, and chat assistant.
+* <!-- Add other tools here only when they were actually used. -->
 
 ## Known limits
 
-- The Fixer and Verifier are deterministic programs around Tirion. Tirion is the only model in the loop. The safety decisions (tests, gate, caps) are deliberately not left to a model.
-- Omega is used for checkpoint files and the subagent runner. Its durable run and crew features are not used yet.
-- The Quality Gate is read from SonarQube Cloud, so the target project needs pull request analysis there.
+* Omega durable runs are not used yet.
+* Fixer and Verifier are deterministic code around Tirion.
+* The target project needs SonarQube Cloud pull request analysis.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). A target repository keeps its own license.
+MIT. See [LICENSE](LICENSE).
