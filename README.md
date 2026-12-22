@@ -21,6 +21,14 @@ Every merge happened only after the SonarQube Quality Gate passed.
 
 Full interactive report: [Night Shift Handover](https://v0ice-04.github.io/night-janitor/runs/report-2026-12-21.html).
 
+### Evidence from the validator.js overnight run
+
+The following screenshots show the real GitHub pull requests created during the run and the matching SonarQube project quality-gate status.
+
+![validator.js pull requests from the overnight run](docs/screenshots/validatorjs-pull-requests.webp)
+
+![SonarQube validator.js project overview showing the Quality Gate passed](docs/screenshots/sonarqube-quality-gate.webp)
+
 ## Crash-recovery demo
 
 The crash-recovery demo exercises Night Janitor's orchestration, verification, checkpoint, and supervisor restart flow. GitHub and SonarQube are simulated in this demo, so it requires no API tokens and does not create or merge real pull requests.
