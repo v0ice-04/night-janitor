@@ -50,9 +50,31 @@ The automated assertions shown in the terminal output verify that:
 
 The final line, `Crash demo passed: the restarted process picked up where the killed one stopped, and nothing was repeated.`, indicates that all demo assertions passed.
 
-**Crash-recovery demo screenshot:** save the terminal screenshot as `docs/screenshots/crash-recovery-demo.png` and it will appear here:
+**Crash-recovery demo screenshot:** [View the terminal screenshot](docs/screenshots/crash-recovery-demo.webp). It shows the first worker being terminated with SIGKILL, the supervisor restarting the worker, and all recovery assertions passing.
 
-![Night Janitor crash-recovery demo showing SIGKILL, automatic restart, checkpoint resume, and passing assertions](docs/screenshots/crash-recovery-demo.png)
+### Reproduce a worker crash during a real run
+
+Start Night Janitor with the supervisor:
+
+```bash
+npm run start:night:supervised
+```
+
+In a second terminal, identify the worker process (not the supervisor):
+
+```bash
+pgrep -af 'node ./dist/index.js|node dist/index.js'
+```
+
+Terminate the worker PID shown by that command:
+
+```bash
+kill -KILL <WORKER_PID>
+```
+
+Keep the supervisor running. It detects the worker's abnormal exit, starts a replacement worker, and the application resumes from its saved checkpoint. Do not terminate the supervisor process itself. Watch the run log in the second terminal to see the crash and restart entries.
+
+The exact process command can vary by Node.js invocation and deployment setup; confirm the PID and command line before sending SIGKILL.
 
 ## How it works
 
