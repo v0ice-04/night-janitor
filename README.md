@@ -97,11 +97,12 @@ Keep the supervisor process running in the first terminal. It detects the worker
 ```mermaid
 flowchart LR
   SQ[SonarQube Cloud] -->|open issues| R[Rank: small first]
-  R --> F[Agent 1: Fixer]
-  F -->|fresh clone, install, baseline tests| T[Tirion CLI headless]
+  R --> F[Orchestrator / Fixer]
+  F -->|fresh clone, install, baseline tests| O[Omega Core: CommandSubagentRunner]
+  O -->|runs Tirion coding subagent| T[Tirion CLI headless]
   T -->|edits files only| F
   F -->|tests pass, commit, push, open PR| GH[GitHub pull request]
-  GH --> V[Agent 2: Verifier]
+  GH --> V[Deterministic Verifier]
   SQ -->|PR Quality Gate| V
   V -->|gate OK and under cap| M[Squash merge of the verified commit]
   V -->|gate fails or times out| C[Close PR with the reason]
@@ -110,10 +111,12 @@ flowchart LR
 ```
 
 * SonarQube issues are ranked by scope and previous attempts.
-* The Fixer uses a fresh clone and asks Tirion to edit files only.
-* Tests run before and after the change. The janitor opens a pull request.
-* The Verifier waits for the Quality Gate and merges only the verified commit.
-* Atomic checkpoints and idempotent steps allow safe recovery after a restart.
+* The orchestrator selects and ranks issues, then prepares a fresh clone and baseline checks.
+* Omega Core's `CommandSubagentRunner` runs Tirion as a managed coding subagent; Tirion edits files only.
+* Tests run before and after the change. The orchestrator commits the fix and opens a pull request.
+* The deterministic verifier waits for the SonarQube Quality Gate and merges only the verified commit.
+* Omega Core persistence utilities support atomic checkpoints; a separate Node.js supervisor restarts the worker process after a crash.
+* The Fixer and Verifier are application logic, not separate autonomous Omega agents. Omega durable runs and native agent-to-agent handoffs are not implemented yet.
 
 ## Test repositories
 
@@ -143,14 +146,37 @@ After checking the dry run, set `DRY_RUN=false` in `.env` and start the supervis
 npm run start:night:supervised
 ```
 
+**Where logs and reports are saved**
+
+Night Janitor writes logs and reports to a `runs/` directory **relative to the directory from which you start the command**. If you follow the instructions above and run it from the cloned repository root, the locations are:
+
+| Operating system | Log and report folder |
+| --- | --- |
+| Windows (PowerShell) | `C:\\path\\to\\night-janitor\\runs\\` |
+| macOS | `/path/to/night-janitor/runs/` (often `~/night-janitor/runs/`) |
+| Linux | `/path/to/night-janitor/runs/` (often `~/night-janitor/runs/`) |
+| WSL2 | `/home/<user>/night-janitor/runs/` (often `~/night-janitor/runs/`) |
+
+Replace the example path with the location where you cloned the repository. The folder contains a human-readable `<run-id>.log`, a structured `<run-id>.jsonl` log, and the HTML morning handover report. The run summary is also written under `runs/`. Each run gets a unique ID, so files from earlier runs are retained.
+
+The crash demo uses a separate folder: `state/crash-demo/runs/` for its logs and reports, and `state/crash-demo/state/checkpoint.json` for its checkpoint.
+
 **Watch the live logs**
 
-Run this in a second terminal. This command works on Linux, macOS, and WSL:
+Run these commands from the repository root in a second terminal.
 
+Linux, macOS, and WSL2:
 ```bash
-cd ~/night-janitor
 tail -f "$(ls -t runs/*.log | head -n 1)"
 ```
+
+Windows PowerShell:
+```powershell
+$log = Get-ChildItem .\\runs\\*.log | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+Get-Content $log.FullName -Wait
+```
+
+To inspect structured events, open the matching `.jsonl` file in `runs/` with a text editor or JSONL viewer.
 
 **View the morning handover report**
 
