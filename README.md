@@ -21,19 +21,68 @@ Every merge happened only after the SonarQube Quality Gate passed.
 
 Full interactive report: [Night Shift Handover](https://v0ice-04.github.io/night-janitor/runs/report-2026-12-21.html).
 
-## Run the crash-recovery demo
+### Evidence from the validator.js overnight run
 
-The crash-recovery demo uses simulated GitHub and SonarQube services, so it needs no API tokens or live service connections. `npm ci` still needs access to the npm package registry.
+The following screenshots show the real GitHub pull requests created during the run and the matching SonarQube project quality-gate status.
+
+![validator.js pull requests from the overnight run](docs/screenshots/validatorjs-pull-requests.webp)
+
+![SonarQube validator.js project overview showing the Quality Gate passed](docs/screenshots/sonarqube-quality-gate.webp)
+
+## Crash-recovery demo
+
+The crash-recovery demo exercises Night Janitor's orchestration, verification, checkpoint, and supervisor restart flow. GitHub and SonarQube are simulated in this demo, so it requires no API tokens and does not create or merge real pull requests.
+
+Run it with:
 
 ```bash
 git clone https://github.com/v0ice-04/night-janitor.git
 cd night-janitor
 npm ci
-npm run build
 npm run demo:crash
 ```
 
-The demo kills the real orchestrator with SIGKILL mid job, restarts it, and proves there is no duplicate pull request and each pull request is merged once.
+### What the demo proves
+
+The demo deliberately terminates the first worker process with **SIGKILL** while it is waiting for the pull request's Quality Gate. The supervisor starts a replacement process, which resumes from the saved checkpoint.
+
+The automated assertions shown in the terminal output verify that:
+
+- The first worker was killed by SIGKILL and the replacement worker finished cleanly.
+- Exactly one pull request was created per issue (pull requests **#1** and **#2**).
+- Each pull request was merged exactly once.
+- The fixer ran again after the crash and reused the existing open pull request instead of creating a duplicate.
+- No pull request was mistakenly closed.
+- The run summary recorded **1 crash** and **1 restart**, and the checkpoint was resumed after the crash.
+- Both issues were completed.
+
+The final line, `Crash demo passed: the restarted process picked up where the killed one stopped, and nothing was repeated.`, indicates that all demo assertions passed.
+
+**Crash-recovery demo screenshot:** [View the terminal screenshot](docs/screenshots/crash-recovery-demo.webp). It shows the first worker being terminated with SIGKILL, the supervisor restarting the worker, and all recovery assertions passing.
+
+### Reproduce a worker crash during a real run
+
+Start Night Janitor with the supervisor:
+
+```bash
+npm run start:night:supervised
+```
+
+In a second terminal, identify the worker process (not the supervisor):
+
+```bash
+pgrep -af 'node ./dist/index.js|node dist/index.js'
+```
+
+Terminate the worker PID shown by that command:
+
+```bash
+kill -KILL <WORKER_PID>
+```
+
+Keep the supervisor running. It detects the worker's abnormal exit, starts a replacement worker, and the application resumes from its saved checkpoint. Do not terminate the supervisor process itself. Watch the run log in the second terminal to see the crash and restart entries.
+
+The exact process command can vary by Node.js invocation and deployment setup; confirm the PID and command line before sending SIGKILL.
 
 ## How it works
 
