@@ -25,7 +25,7 @@ Full report: [runs/report-2026-12-21.html](runs/report-2026-12-21.html).
 
 ## Try it in 30 seconds
 
-No tokens or network access are needed for this local demo.
+No API tokens or live GitHub or SonarQube connection are needed. npm ci needs package registry access to install dependencies.
 
 ```bash
 git clone https://github.com/v0ice-04/night-janitor.git
