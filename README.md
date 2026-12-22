@@ -21,19 +21,38 @@ Every merge happened only after the SonarQube Quality Gate passed.
 
 Full interactive report: [Night Shift Handover](https://v0ice-04.github.io/night-janitor/runs/report-2026-12-21.html).
 
-## Run the crash-recovery demo
+## Crash-recovery demo
 
-The crash-recovery demo uses simulated GitHub and SonarQube services, so it needs no API tokens or live service connections. `npm ci` still needs access to the npm package registry.
+The crash-recovery demo exercises Night Janitor's orchestration, verification, checkpoint, and supervisor restart flow. GitHub and SonarQube are simulated in this demo, so it requires no API tokens and does not create or merge real pull requests.
+
+Run it with:
 
 ```bash
 git clone https://github.com/v0ice-04/night-janitor.git
 cd night-janitor
 npm ci
-npm run build
 npm run demo:crash
 ```
 
-The demo kills the real orchestrator with SIGKILL mid job, restarts it, and proves there is no duplicate pull request and each pull request is merged once.
+### What the demo proves
+
+The demo deliberately terminates the first worker process with **SIGKILL** while it is waiting for the pull request's Quality Gate. The supervisor starts a replacement process, which resumes from the saved checkpoint.
+
+The automated assertions shown in the terminal output verify that:
+
+- The first worker was killed by SIGKILL and the replacement worker finished cleanly.
+- Exactly one pull request was created per issue (pull requests **#1** and **#2**).
+- Each pull request was merged exactly once.
+- The fixer ran again after the crash and reused the existing open pull request instead of creating a duplicate.
+- No pull request was mistakenly closed.
+- The run summary recorded **1 crash** and **1 restart**, and the checkpoint was resumed after the crash.
+- Both issues were completed.
+
+The final line, `Crash demo passed: the restarted process picked up where the killed one stopped, and nothing was repeated.`, indicates that all demo assertions passed.
+
+**Crash-recovery demo screenshot:** save the terminal screenshot as `docs/screenshots/crash-recovery-demo.png` and it will appear here:
+
+![Night Janitor crash-recovery demo showing SIGKILL, automatic restart, checkpoint resume, and passing assertions](docs/screenshots/crash-recovery-demo.png)
 
 ## How it works
 
