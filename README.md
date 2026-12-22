@@ -113,8 +113,9 @@ The supervisor restarts after a crash, stops after a clean finish, and resumes f
 * **Tirion:** Main tool used to build the project and fix issues.
 * **Omega:** Checkpoints and the subagent runner.
 * **SonarQube Cloud:** The quality gate for every merge.
+* **AI models:** Nemotron and Kimi K3 through NVIDIA NIM were used during testing; Gemini Flash powered the actual overnight run.
 * **Claude:** Code review, fixes, and chat assistant.
-* <!-- Add other tools here only when they were actually used. -->
+* **Project plan:** [plan written by Tirion](docs/PLAN.md).
 
 ## Known limits
 
