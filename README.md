@@ -112,7 +112,7 @@ flowchart LR
 
 * SonarQube issues are ranked by scope and previous attempts.
 * The orchestrator selects and ranks issues, then prepares a fresh clone and baseline checks.
-* Omega Core's `CommandSubagentRunner` runs Tirion as a managed coding subagent; Tirion edits files only.
+* Night Janitor uses **Omega Core as the execution layer for its Tirion coding subagent**. The application orchestrator controls the workflow, while Omega Core's `CommandSubagentRunner` manages the subagent execution; Tirion edits files only.
 * Tests run before and after the change. The orchestrator commits the fix and opens a pull request.
 * The deterministic verifier waits for the SonarQube Quality Gate and merges only the verified commit.
 * Omega Core persistence utilities support atomic checkpoints; a separate Node.js supervisor restarts the worker process after a crash.
@@ -197,14 +197,9 @@ macOS:
 open ~/night-janitor/runs
 ```
 
-**Commit and push the run logs and report**
+**Before sharing logs or reports**
 
-```bash
-cd ~/night-janitor
-git add runs
-git commit -m "Add run logs and morning report"
-git push origin main
-```
+Run logs, JSONL events, and generated reports may contain local file paths, prompts, repository details, or other operational information. Review them before sharing or publishing, and remove or redact anything sensitive. Do not commit the `runs/` directory blindly.
 
 The supervisor restarts after a crash, stops after a clean finish, and resumes from checkpoints. The daily merge cap is controlled by `MAX_MERGES_PER_DAY`.
 
@@ -219,9 +214,9 @@ The supervisor restarts after a crash, stops after a clean finish, and resumes f
 
 ## Known limits
 
-* Omega durable runs are not used yet.
-* Fixer and Verifier are deterministic code around Tirion.
-* The target project needs SonarQube Cloud pull request analysis.
+* Omega durable runs and native agent-to-agent handoffs are not implemented yet.
+* Fixer and Verifier are deterministic application logic, not autonomous agents.
+* Targets need SonarQube Cloud pull-request analysis.
 
 ## License
 
