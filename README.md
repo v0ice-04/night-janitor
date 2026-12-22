@@ -129,7 +129,7 @@ The supervisor restarts after a crash, stops after a clean finish, and resumes f
 * **Omega:** Checkpoints and the subagent runner.
 * **SonarQube Cloud:** The quality gate for every merge.
 * **Tirion agents:** Nemotron and Kimi K3 (through NVIDIA NIM) were added as agents for testing; Gemini Flash was the model used for the actual overnight run.
-* **Claude:** Code review, fixes, and chat assistant.
+* **Claude and ChatGPT:** Planning, design discussions, and development assistance.
 * **Project plan:** [plan written by Tirion](docs/PLAN.md).
 
 ## Known limits
