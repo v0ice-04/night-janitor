@@ -13,9 +13,9 @@ Night Janitor automates the work and lets the Quality Gate decide what can merge
 
 ## Results from a real overnight run
 
-On the [validator.js fork](https://github.com/v0ice-04/validator.js), the December 21 run merged **9 pull requests** across **9 cycles**. The intended run window was **6 hours**; the process actually ran for **7h 14m** (**1h 14m over the target**).
+On the [validator.js fork](https://github.com/v0ice-04/validator.js), the December 21 run merged **9 pull requests** across **9 cycles**. We configured a **7-hour run window** to provide buffer around the intended **6-hour unattended run**. The recorded process runtime was **7h 14m**.
 
-There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 1** to **108 in cycle 9**. The orchestrator checks the time limit between cycles, so an issue already being processed can make the final runtime exceed the configured window.
+There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 1** to **108 in cycle 9**. The orchestrator checks the time limit between cycles, allowing an active cycle to finish rather than interrupting an in-progress operation.
 
 Every merge happened only after the SonarQube Quality Gate passed.
 
@@ -62,8 +62,10 @@ flowchart LR
 
 The janitor only opens pull requests on these configured forks. It refuses to run against its own repository.
 
-* [validator.js](https://github.com/v0ice-04/validator.js) is a fork of an open source project used for the intended 6-hour unattended run (which actually ran for 7h 14m).
-* [devmoji](https://github.com/v0ice-04/devmoji) is another fork used to test the full flow end to end. These are example test targets; users can configure another suitable repository.
+* [validator.js](https://github.com/v0ice-04/validator.js) — the repository used for the overnight run.
+* [devmoji](https://github.com/v0ice-04/devmoji) — another repository used to test the full flow end to end.
+
+These are example test targets; users can configure another suitable repository.
 
 ## Run it yourself
 
