@@ -19,8 +19,6 @@ There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 
 
 Every merge happened only after the SonarQube Quality Gate passed.
 
-<!-- Screenshot placeholder: add docs/screenshots/night-shift-report.png -->
-
 Full report: [runs/report-2026-12-21.html](runs/report-2026-12-21.html).
 
 ## Try it in 30 seconds
@@ -69,7 +67,7 @@ The janitor only opens pull requests on these configured forks. It refuses to ru
 
 ## Run it yourself
 
-Use Linux, macOS, or WSL2. You need Node.js 22.18 or newer, Git, and the Tirion CLI signed in to a model.
+We ran Night Janitor in Ubuntu on WSL2 (Windows Subsystem for Linux). Linux and macOS are also supported. You need Node.js 22.18 or newer, Git, and the Tirion CLI signed in to a model.
 
 Copy `.env.example` to `.env` and fill in the required values. Set the target fork with `GITHUB_OWNER` and `GITHUB_REPO`. Start with a dry run, then set `DRY_RUN=false` for live pull requests and merges.
 
