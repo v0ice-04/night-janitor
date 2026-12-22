@@ -19,7 +19,7 @@ There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 
 
 Every merge happened only after the SonarQube Quality Gate passed.
 
-Full report: [runs/report-2026-12-21.html](runs/report-2026-12-21.html).
+Full interactive report: [Night Shift Handover](https://v0ice-04.github.io/night-janitor/runs/report-2026-12-21.html).
 
 ## Try it in 30 seconds
 
