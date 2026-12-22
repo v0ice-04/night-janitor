@@ -13,7 +13,7 @@ Night Janitor automates the work and lets the Quality Gate decide what can merge
 
 ## Results from a real overnight run
 
-On the [validator.js fork](https://github.com/v0ice-04/validator.js), the December 21 run merged **9 pull requests** across **9 cycles**. The intended run window was **6 hours**; the process actually ran for **7h 14m**.
+On the [validator.js fork](https://github.com/v0ice-04/validator.js), the December 21 run merged **9 pull requests** across **9 cycles**. The intended run window was **6 hours**; the process actually ran for **7h 14m** (**1h 14m over the target**).
 
 There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 1** to **108 in cycle 9**. The orchestrator checks the time limit between cycles, so an issue already being processed can make the final runtime exceed the configured window.
 
@@ -112,12 +112,12 @@ macOS:
 open ~/night-janitor/runs
 ```
 
-**Commit and push the 6 hour log and report**
+**Commit and push the run logs and report**
 
 ```bash
 cd ~/night-janitor
 git add runs
-git commit -m "Add 6+ hour run log and morning report"
+git commit -m "Add run logs and morning report"
 git push origin main
 ```
 
