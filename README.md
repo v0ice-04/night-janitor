@@ -15,9 +15,9 @@ Night Janitor automates the work and lets the Quality Gate decide what can merge
 
 On the [validator.js fork](https://github.com/v0ice-04/validator.js), the December 21 run merged **9 pull requests** across **9 cycles**. We configured a **7-hour run window** to provide buffer around the intended **6-hour unattended run**. The recorded process runtime was **7h 14m**.
 
-There were **0 crashes** in that run. SonarQube issues went from **117 in cycle 1** to **108 in cycle 9**. The orchestrator checks the time limit between cycles, allowing an active cycle to finish rather than interrupting an in-progress operation.
+There were **0 crashes** during this overnight run. This is separate from the crash-recovery demo below, which deliberately kills a worker to demonstrate restart and checkpoint recovery. SonarQube issues went from **117 in cycle 1** to **108 in cycle 9**. The orchestrator checks the time limit between cycles, allowing an active cycle to finish rather than interrupting an in-progress operation.
 
-Every merge happened only after the SonarQube Quality Gate passed.
+Every merge happened only after the SonarQube Quality Gate passed. In the supervisor summary, `completed: true` means the worker exited cleanly and the supervised run ended; it does **not** mean every issue in SonarQube was fixed.
 
 Full interactive report: [Night Shift Handover](https://v0ice-04.github.io/night-janitor/runs/report-2026-12-21.html).
 
@@ -62,27 +62,27 @@ The final line, `Crash demo passed: the restarted process picked up where the ki
 
 ### Reproduce a worker crash during a real run
 
-Start Night Janitor with the supervisor:
+Start Night Janitor with the supervisor in the first terminal:
 
 ```bash
 npm run start:night:supervised
 ```
 
-In a second terminal, identify the worker process (not the supervisor):
+In a second terminal, list both the supervisor and its worker, including their PIDs and parent PIDs:
 
 ```bash
-pgrep -af 'node ./dist/index.js|node dist/index.js'
+ps -eo pid,ppid,args | grep -E '[n]ode .*dist/(start-supervised|index)\\.js'
 ```
 
-Terminate the worker PID shown by that command:
+The supervisor runs `dist/start-supervised.js`. Its child worker runs `./dist/index.js`; the worker's PPID should match the supervisor's PID. Select the PID from the `./dist/index.js` row, not the `start-supervised.js` row. Verify the command and parent PID before continuing.
+
+Terminate only the worker PID:
 
 ```bash
 kill -KILL <WORKER_PID>
 ```
 
-Keep the supervisor running. It detects the worker's abnormal exit, starts a replacement worker, and the application resumes from its saved checkpoint. Do not terminate the supervisor process itself. Watch the run log in the second terminal to see the crash and restart entries.
-
-The exact process command can vary by Node.js invocation and deployment setup; confirm the PID and command line before sending SIGKILL.
+Keep the supervisor process running in the first terminal. It detects the worker's abnormal exit, starts a replacement worker, and the application resumes from its saved checkpoint. Watch the supervisor log for the crash and restart entries. Do not terminate the supervisor PID.
 
 ## How it works
 
@@ -109,7 +109,7 @@ flowchart LR
 
 ## Test repositories
 
-The janitor only opens pull requests on these configured forks. It refuses to run against its own repository.
+These are example repositories used during testing, **not an enforced allowlist**. At runtime, Night Janitor targets the repository specified by `GITHUB_OWNER` and `GITHUB_REPO`. The current configuration check blocks a repository named `night-janitor` unless `ALLOW_SELF_TARGET=true`; it does not verify that the target is a fork or restrict targets to the two examples below. Use a dedicated, trusted target repository and scope the GitHub token to that repository.
 
 * [validator.js](https://github.com/v0ice-04/validator.js) — the repository used for the overnight run.
 * [devmoji](https://github.com/v0ice-04/devmoji) — another repository used to test the full flow end to end.
